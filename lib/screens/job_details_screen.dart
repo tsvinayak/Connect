@@ -227,7 +227,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       isDense: true,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                    value: ['Interview scheduled', 'Offer made', 'Application Withdrawn'].contains(associated.stage) ? associated.stage : null,
+                    initialValue: ['Interview scheduled', 'Offer made', 'Application Withdrawn'].contains(associated.stage) ? associated.stage : null,
                     hint: const Text('Choose permitted tracking stage', style: TextStyle(fontSize: 12)),
                     items: ['Interview scheduled', 'Offer made', 'Application Withdrawn'].map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
                     onChanged: (val) {

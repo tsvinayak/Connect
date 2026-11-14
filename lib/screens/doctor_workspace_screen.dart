@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../models/doctor.dart';
 import '../models/job.dart';
-import '../models/associated_job.dart';
 import '../state/app_state.dart';
 import '../widgets/breadcrumbs_bar.dart';
 import '../widgets/candidate_stepper.dart';

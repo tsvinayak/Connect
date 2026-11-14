@@ -24,7 +24,7 @@ class FloatingBottomNavBar extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.95),
+        color: const Color(0xF2FFFFFF),
         borderRadius: BorderRadius.circular(42),
         border: Border.all(color: Colors.white, width: 2),
         boxShadow: const [

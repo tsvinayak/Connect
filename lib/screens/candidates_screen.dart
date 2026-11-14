@@ -191,7 +191,7 @@ class _CandidatesScreenState extends State<CandidatesScreen> {
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
-                          value: state.selectedSpecialty,
+                          initialValue: state.selectedSpecialty,
                           decoration: InputDecoration(
                             isDense: true,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

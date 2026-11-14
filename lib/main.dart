@@ -55,9 +55,9 @@ class _MainShellState extends State<MainShell> {
     setState(() {});
   }
 
-  Future<bool> _onWillPop() async {
+  Future<void> _handlePop() async {
     final handled = _state.handleHardwareBack();
-    if (handled) return false;
+    if (handled) return;
 
     // Show native exit confirmation dialog (matches APK MainActivity)
     final shouldClose = await showDialog<bool>(
@@ -79,7 +79,9 @@ class _MainShellState extends State<MainShell> {
       ),
     );
 
-    return shouldClose ?? false;
+    if (shouldClose == true && mounted) {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -124,8 +126,13 @@ class _MainShellState extends State<MainShell> {
 
     final titles = ['Candidates', 'Tasks', 'Calls', 'Workflow Guide'];
 
-    return WillPopScope(
-      onWillPop: _onWillPop,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          _handlePop();
+        }
+      },
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Colors.white,

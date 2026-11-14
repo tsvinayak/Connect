@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-import '../models/task_item.dart';
 import '../state/app_state.dart';
 
 class TasksScreen extends StatelessWidget {
