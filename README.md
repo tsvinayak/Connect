@@ -4,6 +4,63 @@ A specialized candidate management workspace and CRM tailored for medical talent
 
 ---
 
+## 🎯 Dual Architecture: Hybrid Android + Native Flutter/Dart
+
+This repository provides **both**:
+1. **The Native Android APK / Hybrid Web Architecture** (`android/` + `src/`) reconstructed directly from the provided APK.
+2. **The Modern Native Flutter / Dart Application** (`flutter_app/`) offering 100% native Flutter widgets, reactive state management, design tokens, and typed models.
+
+---
+
+## 🎨 UI/UX Design System & Tokens (Reconstructed from APK)
+
+| Token Type | Value / Specification | Usage / Screen Context |
+| :--- | :--- | :--- |
+| **Primary Brand** | `#12665B` (Deep Teal) | App headers, active chips, primary CTAs, vector icon |
+| **Accent Green** | `#0D8979` | Active buttons, progress indicators |
+| **Background** | `#F4F7F6` (Pale Mint-Gray) | App scaffold, main canvas |
+| **Surface Cards** | `#FFFFFF` with `#E0E8E2` border | Candidate cards, panels, modal dialogs (Radius: 18-24px) |
+| **Gold Badge** | `#FAF2DE` bg, `#A3893D` text | `★ Plus` doctors, `✦ ELITE` vacancies |
+| **Red Badge** | `#FBECE6` bg, `#B76C4E` text | `DO NOT CALL` flag, `Overdue` tasks |
+| **Neutral Badge** | `#EEF3F5` bg, `#697D85` text | Unverified `Doctor` tag, inactive chips |
+| **Floating Nav** | `#FFFFFF` with blur + `#176B5C` shadow | Floating pill navigation (Radius: 42px) with gradient active tab |
+
+---
+
+## 📱 Flutter / Dart Screens Implementation (`flutter_app/`)
+
+```
+flutter_app/
+├── lib/
+│   ├── main.dart                          # App entry point, WillPopScope back-stack bridge
+│   ├── theme/
+│   │   └── app_theme.dart                 # Color tokens, CardTheme, AppBarTheme, typography
+│   ├── state/
+│   │   └── app_state.dart                 # Central ChangeNotifier state engine & back navigation
+│   ├── models/                            # Strongly-typed immutable entities
+│   │   ├── doctor.dart                    # Doctor profile with intent & DNC safety flags
+│   │   ├── job.dart                       # Hospital vacancy with Kerala district resolver
+│   │   ├── associated_job.dart            # Doctor-Job association pipeline & team notes
+│   │   ├── task_item.dart                 # Scheduled task with due IST timestamp
+│   │   └── call_record.dart               # Phone call outcomes & script completion
+│   ├── widgets/
+│   │   ├── bottom_nav_bar.dart            # Floating pill navigation with gradient indicators
+│   │   ├── candidate_stepper.dart         # 5-phase recruitment workflow progress tracker
+│   │   └── breadcrumbs_bar.dart           # Breadcrumb trail (Candidates > Doctor > Job/Call)
+│   └── screens/
+│       ├── candidates_screen.dart         # Triage dashboard: stat cards, search & filter chips
+│       ├── doctor_workspace_screen.dart   # Profile hero, 4 tabs (Overview, Jobs, Apps, History)
+│       ├── job_details_screen.dart        # Consent checkbox, simulate apply/request, comments
+│       ├── call_workspace_screen.dart     # 5-point talking points checklist, notes scratchpad
+│       ├── tasks_screen.dart              # Task checklist with modal sheet task creator
+│       ├── calls_queue_screen.dart        # Non-DNC priority call queue
+│       └── workflow_guide_screen.dart     # 5-phase interactive workflow architecture
+└── test/
+    └── app_state_test.dart                # Unit tests for Dart state & workflows
+```
+
+---
+
 ## 🏗️ Architecture Overview
 
 The project is structured as a **Hybrid Native Android Shell + Reactive Web Client** that can run both as a standalone web application and as a native Android APK:
