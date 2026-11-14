@@ -64,7 +64,8 @@ class _MainShellState extends State<MainShell> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Close ANSAL Agent?'),
-        content: const Text('Your demo changes and call drafts are saved on this device.'),
+        content: const Text(
+            'Your demo changes and call drafts are saved on this device.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -72,7 +73,9 @@ class _MainShellState extends State<MainShell> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primary,
+                foregroundColor: Colors.white),
             child: const Text('Close'),
           ),
         ],
@@ -139,13 +142,21 @@ class _MainShellState extends State<MainShell> {
           elevation: 0.5,
           title: Row(
             children: [
-              if (_state.activeNavIndex == 0 && _state.selectedDoctor == null) ...[
+              if (_state.activeNavIndex == 0 &&
+                  _state.selectedDoctor == null) ...[
                 RichText(
                   text: const TextSpan(
-                    style: TextStyle(fontFamily: 'Roboto', color: AppTheme.textPrimary),
+                    style: TextStyle(
+                        fontFamily: 'Roboto', color: AppTheme.textPrimary),
                     children: [
-                      TextSpan(text: 'Hello,\n', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
-                      TextSpan(text: 'Ansal', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                      TextSpan(
+                          text: 'Hello,\n',
+                          style: TextStyle(
+                              fontSize: 11, color: AppTheme.textMuted)),
+                      TextSpan(
+                          text: 'Ansal',
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w800)),
                     ],
                   ),
                 ),
@@ -154,7 +165,10 @@ class _MainShellState extends State<MainShell> {
                   _state.selectedDoctor != null
                       ? _state.selectedDoctor!.name
                       : titles[_state.activeNavIndex],
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                  style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textPrimary),
                 ),
               ],
             ],
@@ -163,15 +177,21 @@ class _MainShellState extends State<MainShell> {
             // Workflow Guide Action Button
             TextButton.icon(
               onPressed: () => _state.setNavIndex(3),
-              icon: const Icon(Icons.schema_outlined, size: 16, color: AppTheme.primary),
+              icon: const Icon(Icons.schema_outlined,
+                  size: 16, color: AppTheme.primary),
               label: const Text(
                 'Workflow',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.primary),
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.primary),
               ),
               style: TextButton.styleFrom(
                 backgroundColor: const Color(0xFFEAF4EF),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               ),
             ),
             const SizedBox(width: 8),
@@ -180,13 +200,19 @@ class _MainShellState extends State<MainShell> {
             GestureDetector(
               onTap: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Anjali K. · Demo account · Fictional data')),
+                  const SnackBar(
+                      content:
+                          Text('Anjali K. · Demo account · Fictional data')),
                 );
               },
               child: const CircleAvatar(
                 radius: 17,
                 backgroundColor: Color(0xFFDFEBE5),
-                child: Text('AK', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.primary)),
+                child: Text('AK',
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.primary)),
               ),
             ),
             const SizedBox(width: 14),

@@ -69,8 +69,10 @@ class FloatingBottomNavBar extends StatelessWidget {
                       item['label'] as String,
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? AppTheme.primary : AppTheme.textMuted,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color:
+                            isSelected ? AppTheme.primary : AppTheme.textMuted,
                       ),
                     ),
                   ],

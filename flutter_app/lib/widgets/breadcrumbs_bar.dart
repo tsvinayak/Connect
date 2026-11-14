@@ -40,7 +40,8 @@ class BreadcrumbsBar extends StatelessWidget {
           if (doctor != null) ...[
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 6),
-              child: Text('/', style: TextStyle(color: Color(0xFFA4B5AD), fontSize: 12)),
+              child: Text('/',
+                  style: TextStyle(color: Color(0xFFA4B5AD), fontSize: 12)),
             ),
             if (job != null || isInCall) ...[
               GestureDetector(
@@ -57,12 +58,14 @@ class BreadcrumbsBar extends StatelessWidget {
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 6),
-                child: Text('/', style: TextStyle(color: Color(0xFFA4B5AD), fontSize: 12)),
+                child: Text('/',
+                    style: TextStyle(color: Color(0xFFA4B5AD), fontSize: 12)),
               ),
               Expanded(
                 child: Text(
                   isInCall ? 'Call Workspace' : job!.title,
-                  style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                  style:
+                      const TextStyle(fontSize: 12, color: AppTheme.textMuted),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -70,7 +73,8 @@ class BreadcrumbsBar extends StatelessWidget {
               Expanded(
                 child: Text(
                   doctor!.name,
-                  style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                  style:
+                      const TextStyle(fontSize: 12, color: AppTheme.textMuted),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

@@ -33,11 +33,13 @@ class AppState extends ChangeNotifier {
   Doctor? _selectedDoctor;
   Job? _selectedJob;
   bool _isInCall = false;
-  String _activeWorkspaceTab = 'Overview'; // 'Overview', 'Jobs', 'Applications', 'History'
+  String _activeWorkspaceTab =
+      'Overview'; // 'Overview', 'Jobs', 'Applications', 'History'
   String _activeCallTab = 'Call notes';
 
   // Filters
-  String _filterOwnership = 'All doctors'; // 'All doctors', 'Mine', 'Unclaimed', 'Follow-up due', 'Never called'
+  String _filterOwnership =
+      'All doctors'; // 'All doctors', 'Mine', 'Unclaimed', 'Follow-up due', 'Never called'
   String _selectedSpecialty = 'All specialties';
   String _candidateSearchQuery = '';
   bool _onlyCandidates = false;
@@ -92,21 +94,67 @@ class AppState extends ChangeNotifier {
   CallDraft draftFor(String doctorId) =>
       _drafts.putIfAbsent(doctorId, () => CallDraft());
 
-  // Statistics
+  // Statistics & KPI Metrics (Recruitment Command Center & Priority Queue)
   int get candidateCount => _doctors.where((d) => d.candidate).length;
   int get openFollowUpCount => _tasks.where((t) => !t.done).length;
   int get activeAssociatedJobsCount => _associated
-      .where((a) => !['Joined', 'Dropped', 'Application Withdrawn'].contains(a.stage))
+      .where((a) =>
+          !['Joined', 'Dropped', 'Application Withdrawn'].contains(a.stage))
       .length;
+  int get callsDueTodayCount =>
+      _doctors.where((d) => !d.dnc && d.due == 'Due today').length;
+  int get followUpsDueCount => _tasks.where((t) => !t.done).length;
+  int get hotLeadsCount =>
+      _doctors.where((d) => !d.dnc && d.intent == 'Actively looking').length;
+  int get activeApplicationsCount => _associated
+      .where((a) =>
+          !['Joined', 'Dropped', 'Application Withdrawn'].contains(a.stage))
+      .length;
+  int get unclaimedCount =>
+      _doctors.where((d) => d.owner == 'Unclaimed').length;
+  int get newCandidatesCount => _doctors
+      .where((d) =>
+          !d.dnc &&
+          (d.due == 'Never called' || !_calls.any((c) => c.doctorId == d.id)))
+      .length;
+
+  bool get hasActiveFilters =>
+      _filterOwnership != 'All doctors' ||
+      _selectedSpecialty != 'All specialties' ||
+      _candidateSearchQuery.trim().isNotEmpty ||
+      _onlyCandidates;
+
+  int? topMatchScoreFor(Doctor doc) {
+    final associated = associatedFor(doc.id);
+    if (associated.isNotEmpty) {
+      final scores = associated
+          .map((a) => _jobs
+              .cast<Job?>()
+              .firstWhere((j) => j?.id == a.jobId, orElse: () => null)
+              ?.score)
+          .whereType<int>();
+      if (scores.isNotEmpty) {
+        return scores.reduce((a, b) => a > b ? a : b);
+      }
+    }
+    final specialtyJobs = _jobs.where((j) =>
+        j.open && j.specialty.toLowerCase() == doc.specialty.toLowerCase());
+    if (specialtyJobs.isNotEmpty) {
+      return specialtyJobs.map((j) => j.score).reduce((a, b) => a > b ? a : b);
+    }
+    return null;
+  }
 
   List<Doctor> get filteredDoctors {
     return _doctors.where((d) {
       if (_onlyCandidates && !d.candidate) return false;
-      if (_selectedSpecialty != 'All specialties' && d.specialty != _selectedSpecialty) return false;
+      if (_selectedSpecialty != 'All specialties' &&
+          d.specialty != _selectedSpecialty) return false;
 
       final query = _candidateSearchQuery.trim().toLowerCase();
       if (query.isNotEmpty) {
-        final matches = '${d.name} ${d.specialty} ${d.place}'.toLowerCase().contains(query);
+        final matches =
+            '${d.name} ${d.specialty} ${d.place}'.toLowerCase().contains(query);
         if (!matches) return false;
       }
 
@@ -117,8 +165,21 @@ class AppState extends ChangeNotifier {
           return d.owner == 'Unclaimed';
         case 'Follow-up due':
           return ['Due today', 'Overdue'].contains(d.due);
+        case 'Calls due today':
+          return !d.dnc && d.due == 'Due today';
         case 'Never called':
           return !_calls.any((c) => c.doctorId == d.id);
+        case 'Hot leads':
+          return !d.dnc && d.intent == 'Actively looking';
+        case 'Plus candidates':
+          return d.plus;
+        case 'Do not call':
+          return d.dnc;
+        case 'Active applications':
+          return _associated.any((a) =>
+              a.doctorId == d.id &&
+              !['Joined', 'Dropped', 'Application Withdrawn']
+                  .contains(a.stage));
         default:
           return true;
       }
@@ -127,12 +188,16 @@ class AppState extends ChangeNotifier {
 
   List<Job> filteredJobsFor(Doctor doctor) {
     return _jobs.where((j) {
-      if (_jobMode == 'Recommended' && j.specialty != doctor.specialty) return false;
-      if (_selectedDistricts.isNotEmpty && !_selectedDistricts.contains(j.effectiveDistrict)) return false;
+      if (_jobMode == 'Recommended' && j.specialty != doctor.specialty)
+        return false;
+      if (_selectedDistricts.isNotEmpty &&
+          !_selectedDistricts.contains(j.effectiveDistrict)) return false;
 
       final query = _jobSearchQuery.trim().toLowerCase();
       if (query.isNotEmpty) {
-        final matches = '${j.title} ${j.hospital} ${j.place} ${j.id}'.toLowerCase().contains(query);
+        final matches = '${j.title} ${j.hospital} ${j.place} ${j.id}'
+            .toLowerCase()
+            .contains(query);
         if (!matches) return false;
       }
       return true;
@@ -152,7 +217,8 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void selectDoctor(Doctor? doc, {String targetTab = 'Overview', Job? targetJob}) {
+  void selectDoctor(Doctor? doc,
+      {String targetTab = 'Overview', Job? targetJob}) {
     _selectedDoctor = doc;
     _activeWorkspaceTab = targetTab;
     _selectedJob = targetJob;
@@ -206,6 +272,53 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clearAllFilters() {
+    _filterOwnership = 'All doctors';
+    _selectedSpecialty = 'All specialties';
+    _candidateSearchQuery = '';
+    _onlyCandidates = false;
+    notifyListeners();
+  }
+
+  void addDoctor({
+    required String name,
+    required String specialty,
+    required String place,
+    required String experience,
+    String preference = 'Kochi, Thrissur',
+    bool isCandidate = true,
+    bool plus = false,
+  }) {
+    final cleanName = name.trim();
+    final initials = cleanName
+        .split(' ')
+        .where((s) =>
+            s.isNotEmpty && s.toLowerCase() != 'dr.' && s.toLowerCase() != 'dr')
+        .map((s) => s[0].toUpperCase())
+        .take(2)
+        .join();
+
+    final newDoc = Doctor(
+      id: 'd_${DateTime.now().millisecondsSinceEpoch}',
+      name: cleanName.startsWith('Dr.') ? cleanName : 'Dr. $cleanName',
+      specialty: specialty.trim(),
+      place: place.trim(),
+      initials: initials.isNotEmpty ? initials : 'DR',
+      owner: 'You',
+      plus: plus,
+      verified: true,
+      next: 'Initial intake conversation',
+      due: 'Due today',
+      intent: 'Actively looking',
+      experience: experience.trim(),
+      preference: preference.trim(),
+      candidate: isCandidate,
+    );
+
+    _doctors.insert(0, newDoc);
+    notifyListeners();
+  }
+
   void toggleOnlyCandidates(bool val) {
     _onlyCandidates = val;
     notifyListeners();
@@ -245,9 +358,9 @@ class AppState extends ChangeNotifier {
     if (doc.dnc || !job.open || !consent) return false;
 
     final existing = _associated.cast<AssociatedJob?>().firstWhere(
-      (a) => a?.doctorId == doc.id && a?.jobId == job.id,
-      orElse: () => null,
-    );
+          (a) => a?.doctorId == doc.id && a?.jobId == job.id,
+          orElse: () => null,
+        );
 
     if (existing != null) {
       if (existing.official != null) return false; // Already applied
@@ -272,9 +385,9 @@ class AppState extends ChangeNotifier {
     if (doc.dnc || !job.open || !job.elite || !consent) return false;
 
     final existing = _associated.cast<AssociatedJob?>().firstWhere(
-      (a) => a?.doctorId == doc.id && a?.jobId == job.id,
-      orElse: () => null,
-    );
+          (a) => a?.doctorId == doc.id && a?.jobId == job.id,
+          orElse: () => null,
+        );
     if (existing != null) return false;
 
     _associated.add(AssociatedJob(
@@ -303,7 +416,8 @@ class AppState extends ChangeNotifier {
   }
 
   // Call Outcomes & Follow-up Scheduler
-  bool saveCall(Doctor doc, String outcome, String notes, Set<int> checks, DateTime? followUp) {
+  bool saveCall(Doctor doc, String outcome, String notes, Set<int> checks,
+      DateTime? followUp) {
     if (doc.dnc) return false;
 
     final callId = 'c_${DateTime.now().millisecondsSinceEpoch}';
@@ -311,23 +425,27 @@ class AppState extends ChangeNotifier {
 
     if (notes.trim().isNotEmpty) {
       noteId = 'n_${DateTime.now().millisecondsSinceEpoch}';
-      _notes.insert(0, NoteRecord(
-        id: noteId,
-        doctorId: doc.id,
-        text: notes.trim(),
-        date: '${DateTime.now().toLocal()} IST',
-      ));
+      _notes.insert(
+          0,
+          NoteRecord(
+            id: noteId,
+            doctorId: doc.id,
+            text: notes.trim(),
+            date: '${DateTime.now().toLocal()} IST',
+          ));
     }
 
-    _calls.insert(0, CallRecord(
-      id: callId,
-      doctorId: doc.id,
-      outcome: outcome,
-      date: DateTime.now(),
-      trackingNoteId: noteId,
-      checkedPoints: checks.length,
-      totalPoints: SeedData.talkingPoints.length,
-    ));
+    _calls.insert(
+        0,
+        CallRecord(
+          id: callId,
+          doctorId: doc.id,
+          outcome: outcome,
+          date: DateTime.now(),
+          trackingNoteId: noteId,
+          checkedPoints: checks.length,
+          totalPoints: SeedData.talkingPoints.length,
+        ));
 
     if (doc.candidate && doc.owner == 'Unclaimed') {
       doc.owner = 'You';
@@ -342,7 +460,8 @@ class AppState extends ChangeNotifier {
     if (followUp != null) {
       final taskId = 't_${DateTime.now().millisecondsSinceEpoch}';
       // Complete old followups for this doctor
-      for (final t in _tasks.where((t) => t.doctorId == doc.id && t.followup && !t.done)) {
+      for (final t in _tasks
+          .where((t) => t.doctorId == doc.id && t.followup && !t.done)) {
         t.done = true;
       }
 
@@ -378,7 +497,9 @@ class AppState extends ChangeNotifier {
   }
 
   void completeTask(String taskId) {
-    final t = _tasks.cast<TaskItem?>().firstWhere((t) => t?.id == taskId, orElse: () => null);
+    final t = _tasks
+        .cast<TaskItem?>()
+        .firstWhere((t) => t?.id == taskId, orElse: () => null);
     if (t != null) {
       t.done = true;
       notifyListeners();

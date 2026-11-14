@@ -17,19 +17,36 @@ class CandidateStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final callsCount = state.calls.where((c) => c.doctorId == doctor.id).length;
     final associated = state.associatedFor(doctor.id);
-    final tasksCount = state.tasks.where((t) => t.doctorId == doctor.id && !t.done).length;
+    final tasksCount =
+        state.tasks.where((t) => t.doctorId == doctor.id && !t.done).length;
 
     final step1 = true;
     final step2 = callsCount > 0 || state.isInCall;
     final step3 = associated.isNotEmpty || state.activeWorkspaceTab == 'Jobs';
-    final step4 = associated.any((a) => a.stage == 'Applied') || state.selectedJob != null;
+    final step4 = associated.any((a) => a.stage == 'Applied') ||
+        state.selectedJob != null;
     final step5 = tasksCount > 0;
 
     final steps = [
       {'num': '1', 'title': 'Triage', 'done': step1, 'current': !step2},
-      {'num': '2', 'title': 'Call Prep', 'done': step2, 'current': state.isInCall},
-      {'num': '3', 'title': 'Job Match', 'done': step3, 'current': state.activeWorkspaceTab == 'Jobs'},
-      {'num': '4', 'title': 'Placement', 'done': step4, 'current': state.selectedJob != null},
+      {
+        'num': '2',
+        'title': 'Call Prep',
+        'done': step2,
+        'current': state.isInCall
+      },
+      {
+        'num': '3',
+        'title': 'Job Match',
+        'done': step3,
+        'current': state.activeWorkspaceTab == 'Jobs'
+      },
+      {
+        'num': '4',
+        'title': 'Placement',
+        'done': step4,
+        'current': state.selectedJob != null
+      },
       {'num': '5', 'title': 'Follow-up', 'done': step5, 'current': false},
     ];
 
@@ -97,7 +114,8 @@ class CandidateStepper extends StatelessWidget {
                   step['title'] as String,
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: isDone || isCurrent ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight:
+                        isDone || isCurrent ? FontWeight.w700 : FontWeight.w500,
                     color: isDone
                         ? AppTheme.primary
                         : isCurrent

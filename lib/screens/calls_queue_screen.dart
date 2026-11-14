@@ -26,25 +26,35 @@ class CallsQueueScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Doctor call queue', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const Text('Doctor call queue',
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 12),
                 ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: doctors.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1, color: AppTheme.divider),
+                  separatorBuilder: (_, __) =>
+                      const Divider(height: 1, color: AppTheme.divider),
                   itemBuilder: (context, i) {
                     final d = doctors[i];
                     return ListTile(
                       contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                      title: Text(d.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                      subtitle: Text('${d.specialty} · ${d.due}', style: const TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                      title: Text(d.name,
+                          style: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w700)),
+                      subtitle: Text('${d.specialty} · ${d.due}',
+                          style: const TextStyle(
+                              fontSize: 12, color: AppTheme.textMuted)),
                       trailing: TextButton(
                         onPressed: () {
                           state.selectDoctor(d);
                           state.startCall();
                         },
-                        child: const Text('Prepare →', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.w700)),
+                        child: const Text('Prepare →',
+                            style: TextStyle(
+                                color: AppTheme.primary,
+                                fontWeight: FontWeight.w700)),
                       ),
                     );
                   },

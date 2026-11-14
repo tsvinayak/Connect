@@ -1,7 +1,8 @@
 class CallRecord {
   final String id;
   final String doctorId;
-  final String outcome; // 'Connected' | 'Call back later' | 'Not reachable' | 'Wrong number' | 'Not interested' | 'Do not call'
+  final String
+      outcome; // 'Connected' | 'Call back later' | 'Not reachable' | 'Wrong number' | 'Not interested' | 'Do not call'
   final DateTime date;
   final String? trackingNoteId;
   final int checkedPoints;

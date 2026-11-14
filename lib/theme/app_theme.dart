@@ -22,6 +22,28 @@ class AppTheme {
   static const Color tagGrayBg = Color(0xFFF0F2EF);
   static const Color tagGrayText = Color(0xFF7C8780);
 
+  // Recruiter Dashboard Semantic Status Colors
+  static const Color statusHotLead = Color(0xFF2E7D32);
+  static const Color statusHotLeadBg = Color(0xFFE8F5E9);
+  static const Color statusFollowUp = Color(0xFFE65100);
+  static const Color statusFollowUpBg = Color(0xFFFFF3E0);
+  static const Color statusNew = Color(0xFF1565C0);
+  static const Color statusNewBg = Color(0xFFE3F2FD);
+  static const Color statusWarm = Color(0xFF8D6E63);
+  static const Color statusWarmBg = Color(0xFFEFEBE9);
+  static const Color statusDnc = Color(0xFFC62828);
+  static const Color statusDncBg = Color(0xFFFFEBEE);
+  static const Color statusUnclaimed = Color(0xFF6A1B9A);
+  static const Color statusUnclaimedBg = Color(0xFFF3E5F5);
+
+  // AI Match Score Colors
+  static const Color matchHighText = Color(0xFF1B5E20);
+  static const Color matchHighBg = Color(0xFFE8F5E9);
+  static const Color matchMedText = Color(0xFFE65100);
+  static const Color matchMedBg = Color(0xFFFFF3E0);
+  static const Color matchLowText = Color(0xFF616161);
+  static const Color matchLowBg = Color(0xFFEEEEEE);
+
   // Avatar pastel backgrounds
   static const List<Color> avatarColors = [
     Color(0xFFE8F0E9), // Greenish

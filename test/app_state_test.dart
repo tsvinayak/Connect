@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zerotonin_candidate/state/app_state.dart';
-import 'package:zerotonin_candidate/data/seed_data.dart';
 
 void main() {
   group('AppState & Recruiter Workflow Tests', () {
@@ -19,30 +18,115 @@ void main() {
       expect(state.openFollowUpCount, 3);
     });
 
-    test('Doctor Filters Work Correctly', () {
+    test(
+        'Recruitment Command Center & Priority Queue KPIs Calculate Accurately',
+        () {
+      // Real KPI calculations directly from seed data
+      expect(state.callsDueTodayCount, 2); // d1 and d6
+      expect(state.followUpsDueCount, 3); // 3 uncompleted tasks
+      expect(state.hotLeadsCount, 3); // d1, d3, d6
+      expect(state.activeApplicationsCount, 6);
+      expect(state.unclaimedCount, 3); // d2, d4, d6
+      expect(state.newCandidatesCount, 1); // d4
+    });
+
+    test('Doctor Filters & Extended Recruiter Chips Work Correctly', () {
+      // Mine
       state.setOwnershipFilter('Mine');
       expect(state.filteredDoctors.every((d) => d.owner == 'You'), true);
 
+      // Unclaimed
       state.setOwnershipFilter('Unclaimed');
       expect(state.filteredDoctors.every((d) => d.owner == 'Unclaimed'), true);
+      expect(state.filteredDoctors.length, 3);
 
+      // Follow-up due
       state.setOwnershipFilter('Follow-up due');
       expect(state.filteredDoctors.length, 3);
 
+      // Calls due today
+      state.setOwnershipFilter('Calls due today');
+      expect(state.filteredDoctors.length, 2);
+      expect(state.filteredDoctors.every((d) => d.due == 'Due today' && !d.dnc),
+          true);
+
+      // Hot leads
+      state.setOwnershipFilter('Hot leads');
+      expect(state.filteredDoctors.length, 3);
+      expect(
+          state.filteredDoctors
+              .every((d) => d.intent == 'Actively looking' && !d.dnc),
+          true);
+
+      // Plus candidates
+      state.setOwnershipFilter('Plus candidates');
+      expect(state.filteredDoctors.length, 2);
+      expect(state.filteredDoctors.every((d) => d.plus), true);
+
+      // Do Not Call
+      state.setOwnershipFilter('Do not call');
+      expect(state.filteredDoctors.length, 1);
+      expect(state.filteredDoctors.first.id, 'd5');
+
+      // Search Query
       state.setOwnershipFilter('All doctors');
       state.setSearchQuery('Kochi');
       expect(state.filteredDoctors.length, 1);
       expect(state.filteredDoctors.first.id, 'd1');
+
+      // Clear all filters
+      state.clearAllFilters();
+      expect(state.filterOwnership, 'All doctors');
+      expect(state.candidateSearchQuery, '');
+      expect(state.selectedSpecialty, 'All specialties');
+      expect(state.onlyCandidates, false);
+      expect(state.hasActiveFilters, false);
+      expect(state.filteredDoctors.length, 6);
+    });
+
+    test('Real AI Match Score Calculation for Doctor Profiles', () {
+      // Dr. Ananya Menon has j1 (96) and j2 (89) associated/matching -> returns 96
+      final d1 = state.doctors.firstWhere((d) => d.id == 'd1');
+      expect(state.topMatchScoreFor(d1), 96);
+
+      // Dr. Rahul Nair in Cardiology -> j3 score is 94
+      final d2 = state.doctors.firstWhere((d) => d.id == 'd2');
+      expect(state.topMatchScoreFor(d2), 94);
+
+      // Dr. Meera Thomas in Paediatrics -> j4 score is 97
+      final d3 = state.doctors.firstWhere((d) => d.id == 'd3');
+      expect(state.topMatchScoreFor(d3), 97);
+    });
+
+    test('Add Doctor from Recruiter Speed Dial', () {
+      final initialCount = state.doctors.length;
+      state.addDoctor(
+        name: 'Dr. Vivek Sharma',
+        specialty: 'Cardiology',
+        place: 'Kollam, Kerala',
+        experience: '9 years',
+      );
+
+      expect(state.doctors.length, initialCount + 1);
+      final newDoc = state.doctors.first;
+      expect(newDoc.name, 'Dr. Vivek Sharma');
+      expect(newDoc.initials, 'VS');
+      expect(newDoc.specialty, 'Cardiology');
+      expect(newDoc.owner, 'You');
+      expect(newDoc.candidate, true);
     });
 
     test('Kerala District Matching', () {
-      final doc = state.doctors.firstWhere((d) => d.id == 'd1'); // General Medicine
+      final doc =
+          state.doctors.firstWhere((d) => d.id == 'd1'); // General Medicine
       final recommendedJobs = state.filteredJobsFor(doc);
-      expect(recommendedJobs.every((j) => j.specialty == 'General Medicine'), true);
+      expect(recommendedJobs.every((j) => j.specialty == 'General Medicine'),
+          true);
 
       state.toggleDistrict('Ernakulam');
       final ernakulamJobs = state.filteredJobsFor(doc);
-      expect(ernakulamJobs.every((j) => j.effectiveDistrict == 'Ernakulam'), true);
+      expect(
+          ernakulamJobs.every((j) => j.effectiveDistrict == 'Ernakulam'), true);
     });
 
     test('DNC Protection Prevents Unconsented Actions', () {
@@ -69,14 +153,17 @@ void main() {
       final doc = state.doctors.firstWhere((d) => d.id == 'd2'); // Unclaimed
       final tomorrow = DateTime.now().add(const Duration(days: 1));
 
-      state.saveCall(doc, 'Call back later', 'Doctor requested follow-up', {0, 1, 2}, tomorrow);
+      state.saveCall(doc, 'Call back later', 'Doctor requested follow-up',
+          {0, 1, 2}, tomorrow);
 
       expect(state.calls.length, 1);
-      expect(doc.owner, 'You', reason: 'Calling unclaimed doctor claims ownership');
+      expect(doc.owner, 'You',
+          reason: 'Calling unclaimed doctor claims ownership');
       expect(doc.due, 'Upcoming');
 
       // Verify task creation
-      final task = state.tasks.firstWhere((t) => t.doctorId == doc.id && t.followup);
+      final task =
+          state.tasks.firstWhere((t) => t.doctorId == doc.id && t.followup);
       expect(task.text.contains(doc.name), true);
       expect(task.done, false);
     });

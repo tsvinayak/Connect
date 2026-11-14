@@ -66,7 +66,10 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
               padding: EdgeInsets.only(bottom: 12),
               child: Text(
                 '← Candidate workspace · draft retained',
-                style: TextStyle(fontSize: 12, color: AppTheme.textMuted, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textMuted,
+                    fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -80,7 +83,8 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.radio_button_checked, color: Colors.greenAccent, size: 24),
+                const Icon(Icons.radio_button_checked,
+                    color: Colors.greenAccent, size: 24),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -88,17 +92,26 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                     children: [
                       const Text(
                         'CALL WORKSPACE · SIMULATION',
-                        style: TextStyle(fontSize: 10, letterSpacing: 1.5, color: Color(0xFF9FC4B9), fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                            fontSize: 10,
+                            letterSpacing: 1.5,
+                            color: Color(0xFF9FC4B9),
+                            fontWeight: FontWeight.w700),
                       ),
                       Text(
                         doctor.name,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white),
+                        style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white),
                       ),
                     ],
                   ),
                 ),
                 Chip(
-                  label: Text(doctor.specialty, style: const TextStyle(fontSize: 10, color: Colors.white)),
+                  label: Text(doctor.specialty,
+                      style:
+                          const TextStyle(fontSize: 10, color: Colors.white)),
                   backgroundColor: AppTheme.primary,
                 ),
               ],
@@ -120,10 +133,15 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Talking points', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    const Text('Talking points',
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w700)),
                     Text(
                       '${_checkedPoints.length} / ${SeedData.talkingPoints.length}',
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.primary),
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.primary),
                     ),
                   ],
                 ),
@@ -136,7 +154,12 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                     dense: true,
                     value: checked,
                     activeColor: AppTheme.primary,
-                    title: Text(text, style: TextStyle(fontSize: 13, color: checked ? AppTheme.textPrimary : AppTheme.textMuted)),
+                    title: Text(text,
+                        style: TextStyle(
+                            fontSize: 13,
+                            color: checked
+                                ? AppTheme.textPrimary
+                                : AppTheme.textMuted)),
                     onChanged: (val) {
                       setState(() {
                         if (val == true) {
@@ -151,21 +174,29 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                 const SizedBox(height: 14),
 
                 // Conversation Notes Scratchpad
-                const Text('Conversation notes', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                const Text('Conversation notes',
+                    style:
+                        TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _notesCtrl,
                   maxLines: 4,
                   decoration: InputDecoration(
-                    hintText: 'Situation: Where is the doctor now?\nWants: What are they looking for?\nNext step: What did you agree?',
-                    hintStyle: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                    hintText:
+                        'Situation: Where is the doctor now?\nWants: What are they looking for?\nNext step: What did you agree?',
+                    hintStyle: const TextStyle(
+                        fontSize: 12, color: AppTheme.textMuted),
                     filled: true,
                     fillColor: AppTheme.surfaceMuted,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppTheme.border)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: AppTheme.border)),
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text('Draft saved while you browse jobs and applications.', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                const Text(
+                    'Draft saved while you browse jobs and applications.',
+                    style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
               ],
             ),
           ),
@@ -182,9 +213,13 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Record the conversation', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                const Text('Record the conversation',
+                    style:
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                const Text('Calls are made outside this prototype. No call is placed here.', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                const Text(
+                    'Calls are made outside this prototype. No call is placed here.',
+                    style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
                 const SizedBox(height: 14),
 
                 // Outcome Chips
@@ -201,12 +236,21 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                   ].map((o) {
                     final selected = _selectedOutcome == o;
                     return ChoiceChip(
-                      label: Text(o, style: TextStyle(fontSize: 12, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+                      label: Text(o,
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: selected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500)),
                       selected: selected,
-                      selectedColor: o == 'Do not call' ? AppTheme.tagRedBg : const Color(0xFFDFF5EE),
+                      selectedColor: o == 'Do not call'
+                          ? AppTheme.tagRedBg
+                          : const Color(0xFFDFF5EE),
                       labelStyle: TextStyle(
                         color: selected
-                            ? (o == 'Do not call' ? AppTheme.tagRedText : AppTheme.primary)
+                            ? (o == 'Do not call'
+                                ? AppTheme.tagRedText
+                                : AppTheme.primary)
                             : AppTheme.textPrimary,
                       ),
                       onSelected: (_) => setState(() => _selectedOutcome = o),
@@ -217,18 +261,23 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
 
                 // Follow-up Time Picker (Required for 'Call back later')
                 if (_selectedOutcome == 'Call back later') ...[
-                  const Text('Next follow-up (IST)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Text('Next follow-up (IST)',
+                      style:
+                          TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   OutlinedButton.icon(
                     icon: const Icon(Icons.schedule, size: 16),
                     label: Text(
-                      _followUpTime != null ? '${_followUpTime!.toLocal()} IST' : 'Pick Date & Time',
+                      _followUpTime != null
+                          ? '${_followUpTime!.toLocal()} IST'
+                          : 'Pick Date & Time',
                       style: const TextStyle(fontSize: 12),
                     ),
                     onPressed: () async {
                       final date = await showDatePicker(
                         context: context,
-                        initialDate: DateTime.now().add(const Duration(days: 1)),
+                        initialDate:
+                            DateTime.now().add(const Duration(days: 1)),
                         firstDate: DateTime.now(),
                         lastDate: DateTime.now().add(const Duration(days: 365)),
                       );
@@ -239,14 +288,18 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                         );
                         if (time != null) {
                           setState(() {
-                            _followUpTime = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+                            _followUpTime = DateTime(date.year, date.month,
+                                date.day, time.hour, time.minute);
                           });
                         }
                       }
                     },
                   ),
                   const SizedBox(height: 4),
-                  const Text('Required for "Call back later". Creates a linked task and outreach entry.', style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                  const Text(
+                      'Required for "Call back later". Creates a linked task and outreach entry.',
+                      style:
+                          TextStyle(fontSize: 11, color: AppTheme.textMuted)),
                   const SizedBox(height: 12),
                 ],
 
@@ -259,9 +312,11 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                       );
                       return;
                     }
-                    if (_selectedOutcome == 'Call back later' && _followUpTime == null) {
+                    if (_selectedOutcome == 'Call back later' &&
+                        _followUpTime == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Choose a follow-up date and time.')),
+                        const SnackBar(
+                            content: Text('Choose a follow-up date and time.')),
                       );
                       return;
                     }
@@ -270,7 +325,9 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                       _selectedOutcome!,
                       _notesCtrl.text,
                       _checkedPoints,
-                      _selectedOutcome == 'Call back later' ? _followUpTime : null,
+                      _selectedOutcome == 'Call back later'
+                          ? _followUpTime
+                          : null,
                     );
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Call saved.')),
@@ -280,7 +337,8 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                     backgroundColor: AppTheme.primary,
                     foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(46),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                   child: const Text('Save simulated call'),
                 ),
