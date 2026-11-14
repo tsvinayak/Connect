@@ -1,7 +1,18 @@
-plugins {
-    id 'com.android.application' version '8.2.2' apply false
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
 }
 
-tasks.register('clean', Delete) {
-    delete rootProject.buildDir
+rootProject.layout.buildDirectory.value(rootProject.layout.buildDirectory.dir("../build").get())
+subprojects {
+    project.layout.buildDirectory.value(rootProject.layout.buildDirectory.dir(project.name).get())
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.layout.buildDirectory
 }
