@@ -1,0 +1,25 @@
+{
+  "name": "zerotonin_candidate",
+  "version": "0.3.4-demo",
+  "description": "ANSAL · Medical Candidate & Recruiter Workspace (Hybrid Android & Web Application)",
+  "main": "dev-server.js",
+  "scripts": {
+    "start": "node dev-server.js",
+    "dev": "node dev-server.js",
+    "sync-assets": "node scripts/sync-assets.js",
+    "build": "node scripts/sync-assets.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "recruitment",
+    "candidate-management",
+    "doctor-workspace",
+    "crm",
+    "ansal",
+    "android",
+    "webview"
+  ],
+  "author": "ANSAL Team",
+  "license": "UNLICENSED",
+  "private": true
+}
