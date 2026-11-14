@@ -2,12 +2,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../state/app_state.dart';
-import '../widgets/recruitment_command_center.dart';
+import '../widgets/compact_kpi_bar.dart';
 import '../widgets/sticky_filter_header.dart';
-import '../widgets/priority_queue_grid.dart';
 import '../widgets/enhanced_doctor_card.dart';
 import '../widgets/candidate_empty_state.dart';
-import '../widgets/recruiter_speed_dial.dart';
+import '../widgets/add_candidate_dialog.dart';
 
 class CandidatesScreen extends StatefulWidget {
   final AppState state;
@@ -59,15 +58,15 @@ class _CandidatesScreenState extends State<CandidatesScreen> {
         CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            // 1. Feature 1: Recruitment Command Center (2x2 KPI Grid)
+            // 1. Three Compact KPI Cards: Follow-Ups, Hot Leads, All Doctors
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                child: RecruitmentCommandCenter(state: state),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                child: CompactKpiBar(state: state),
               ),
             ),
 
-            // 2. Feature 2: Sticky Search and Filter Header
+            // 2. Sticky Search and Primary Filters Header
             SliverPersistentHeader(
               pinned: true,
               delegate: StickyFilterHeaderDelegate(
@@ -78,22 +77,14 @@ class _CandidatesScreenState extends State<CandidatesScreen> {
               ),
             ),
 
-            // 3. Feature 3: Recruiter Priority Queue (2x2 Grid)
+            // 3. Results Counter & Active Filter Badge
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-                child: PriorityQueueGrid(state: state),
-              ),
-            ),
-
-            // 4. Section Divider & Results Counter
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                 child: Row(
                   children: [
                     Text(
-                      'Doctor Candidates (${doctors.length})',
+                      'Candidates (${doctors.length})',
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
@@ -121,7 +112,7 @@ class _CandidatesScreenState extends State<CandidatesScreen> {
                     ],
                     const Spacer(),
                     Text(
-                      'Kerala Medical Pool',
+                      'Kerala Roster',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -133,7 +124,7 @@ class _CandidatesScreenState extends State<CandidatesScreen> {
               ),
             ),
 
-            // 5. Feature 4 & 7: Candidate List or Clean Empty State
+            // 4. Candidate List Immediately Following Filters (or Clean Empty State)
             if (doctors.isEmpty)
               SliverToBoxAdapter(
                 child: CandidateEmptyState(
@@ -157,18 +148,31 @@ class _CandidatesScreenState extends State<CandidatesScreen> {
                 ),
               ),
 
-            // 6. Bottom Clearance for FAB and Floating Bottom Nav
+            // Bottom clearance for FAB & Bottom Nav
             const SliverToBoxAdapter(
-              child: SizedBox(height: 100),
+              child: SizedBox(height: 90),
             ),
           ],
         ),
 
-        // 7. Feature 6: Speed Dial Expandable FAB
+        // 5. Single Add Candidate FAB
         Positioned(
           bottom: 24,
           right: 18,
-          child: RecruiterSpeedDial(state: state),
+          child: FloatingActionButton.extended(
+            heroTag: 'fab_add_candidate',
+            backgroundColor: AppTheme.primary,
+            foregroundColor: Colors.white,
+            elevation: 4,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            icon: const Icon(Icons.person_add_alt_1, size: 18),
+            label: const Text(
+              'Add Candidate',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
+            ),
+            onPressed: () => AddCandidateDialog.show(context, state),
+          ),
         ),
       ],
     );

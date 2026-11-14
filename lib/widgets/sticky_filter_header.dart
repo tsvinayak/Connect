@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../state/app_state.dart';
+import 'advanced_filter_sheet.dart';
 
 class StickyFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
   final AppState state;
@@ -16,21 +17,25 @@ class StickyFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
   });
 
   @override
-  double get minExtent => 148.0;
+  double get minExtent => 92.0;
 
   @override
-  double get maxExtent => 148.0;
+  double get maxExtent => 92.0;
 
   @override
   Widget build(
       BuildContext context, double shrinkOffset, bool overlapsContent) {
-    final specialties = [
-      'All specialties',
-      ...state.doctors.map((d) => d.specialty).toSet(),
-    ];
+    final hasAdvancedActive = [
+          'Never called',
+          'Plus candidates',
+          'Do not call',
+          'Unclaimed',
+        ].contains(state.filterOwnership) ||
+        state.selectedSpecialty != 'All specialties' ||
+        state.onlyCandidates;
 
     return Container(
-      height: 148,
+      height: 92,
       decoration: BoxDecoration(
         color: Colors.white,
         border: const Border(
@@ -40,20 +45,20 @@ class StickyFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
             ? const [
                 BoxShadow(
                   color: Color(0x14000000),
-                  blurRadius: 10,
-                  offset: Offset(0, 4),
+                  blurRadius: 8,
+                  offset: Offset(0, 3),
                 ),
               ]
             : null,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 1. Search Bar
           Container(
-            height: 40,
+            height: 38,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: AppTheme.surfaceMuted,
@@ -72,7 +77,7 @@ class StickyFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
                         fontSize: 13, color: AppTheme.textPrimary),
                     decoration: const InputDecoration(
                       hintText:
-                          'Search by candidate name, specialty, or location...',
+                          'Search by candidate name, specialty, location...',
                       hintStyle:
                           TextStyle(fontSize: 12, color: AppTheme.textMuted),
                       border: InputBorder.none,
@@ -93,156 +98,81 @@ class StickyFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
 
-          // 2. Filter Chips Scroll
+          // 2. Primary 4 Filter Chips + Advanced Filter Sheet Button
           SizedBox(
             height: 34,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
-                _buildFilterChip('All', 'All doctors'),
-                _buildFilterChip('Mine', 'Mine'),
-                _buildFilterChip('Follow-up Due', 'Follow-up due'),
-                _buildFilterChip('Hot Leads', 'Hot leads'),
-                _buildFilterChip('Never Called', 'Never called'),
-                _buildFilterChip('Plus Candidates', 'Plus candidates'),
-                _buildFilterChip('Do Not Call', 'Do not call'),
-                _buildFilterChip('Unclaimed', 'Unclaimed'),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
+                _buildPrimaryChip('All', 'All doctors'),
+                _buildPrimaryChip('Mine', 'Mine'),
+                _buildPrimaryChip('Follow-Up Due', 'Follow-up due'),
+                _buildPrimaryChip('Hot Leads', 'Hot leads'),
+                const SizedBox(width: 4),
 
-          // 3. Specialty Dropdown + Candidates-Only Checkbox + Clear Filter Action
-          Row(
-            children: [
-              // Specialty Dropdown
-              Expanded(
-                child: Container(
-                  height: 34,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppTheme.border),
+                // Advanced Filter Button
+                ActionChip(
+                  avatar: Icon(
+                    Icons.tune,
+                    size: 14,
+                    color:
+                        hasAdvancedActive ? Colors.white : AppTheme.textPrimary,
                   ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: specialties.contains(state.selectedSpecialty)
-                          ? state.selectedSpecialty
-                          : 'All specialties',
-                      isDense: true,
-                      style: const TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.textPrimary,
-                          fontWeight: FontWeight.w600),
-                      icon: const Icon(Icons.arrow_drop_down,
-                          size: 18, color: AppTheme.textMuted),
-                      items: specialties.map((s) {
-                        return DropdownMenuItem<String>(
-                          value: s,
-                          child: Text(
-                            s,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        if (val != null) state.setSpecialty(val);
-                      },
+                  label: Text(
+                    hasAdvancedActive ? 'Filters (Active)' : 'More Filters',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: hasAdvancedActive
+                          ? Colors.white
+                          : AppTheme.textPrimary,
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-
-              // Candidates Only Filter
-              InkWell(
-                onTap: () => state.toggleOnlyCandidates(!state.onlyCandidates),
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  height: 34,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: state.onlyCandidates
-                        ? AppTheme.primary.withValues(alpha: 0.08)
-                        : Colors.transparent,
+                  backgroundColor: hasAdvancedActive
+                      ? AppTheme.primary
+                      : AppTheme.surfaceMuted,
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: state.onlyCandidates
+                    side: BorderSide(
+                      color: hasAdvancedActive
                           ? AppTheme.primary
                           : AppTheme.border,
                     ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: Checkbox(
-                          value: state.onlyCandidates,
-                          activeColor: AppTheme.primary,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          onChanged: (v) =>
-                              state.toggleOnlyCandidates(v ?? false),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      const Text(
-                        'Candidates',
-                        style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.textPrimary),
-                      ),
-                    ],
-                  ),
+                  onPressed: () => AdvancedFilterSheet.show(context, state),
                 ),
-              ),
 
-              // Clear All Filters Button (if active)
-              if (state.hasActiveFilters) ...[
-                const SizedBox(width: 6),
-                InkWell(
-                  onTap: onClearAllFilters,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    height: 34,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFEBEE),
+                if (state.hasActiveFilters) ...[
+                  const SizedBox(width: 6),
+                  ActionChip(
+                    avatar: const Icon(Icons.close,
+                        size: 13, color: AppTheme.statusDnc),
+                    label: const Text(
+                      'Clear',
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.statusDnc),
+                    ),
+                    backgroundColor: const Color(0xFFFFEBEE),
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
+                      side: const BorderSide(color: Color(0xFFFFCDD2)),
                     ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.filter_alt_off_outlined,
-                            size: 14, color: AppTheme.statusDnc),
-                        SizedBox(width: 4),
-                        Text(
-                          'Clear',
-                          style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.statusDnc),
-                        ),
-                      ],
-                    ),
+                    onPressed: onClearAllFilters,
                   ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFilterChip(String label, String filterKey) {
+  Widget _buildPrimaryChip(String label, String filterKey) {
     final isSelected = state.filterOwnership == filterKey;
     return Padding(
       padding: const EdgeInsets.only(right: 6),
@@ -251,7 +181,7 @@ class StickyFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
         selected: isSelected,
         showCheckmark: false,
         labelStyle: TextStyle(
-          fontSize: 11,
+          fontSize: 11.5,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           color: isSelected ? Colors.white : AppTheme.textPrimary,
         ),
@@ -265,7 +195,8 @@ class StickyFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
             color: isSelected ? AppTheme.primary : AppTheme.border,
           ),
         ),
-        onSelected: (_) => state.setOwnershipFilter(filterKey),
+        onSelected: (_) =>
+            state.setOwnershipFilter(isSelected ? 'All doctors' : filterKey),
       ),
     );
   }
