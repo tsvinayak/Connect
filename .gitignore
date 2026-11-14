@@ -9,6 +9,9 @@ yarn-error.log*
 build/
 android/build/
 android/app/build/
+android/debug.keystore
+*.keystore
+*.jks
 *.iml
 .idea/
 local.properties
