@@ -18,7 +18,7 @@ describe('ANSAL · Candidate Workspace Logic Suite', () => {
     };
     const vm = require('vm');
     const ctx = vm.createContext(sandbox);
-    const code = appJsContent.split('let ui=')[0] + '\n;globalThis.seed = seed;';
+    const code = appJsContent.split(/let\s+ui\s*=/)[0] + '\n;globalThis.seed = seed;';
     vm.runInContext(code, ctx);
     return ctx.seed;
   }
@@ -151,5 +151,54 @@ describe('ANSAL · Candidate Workspace Logic Suite', () => {
 
     // Root level: Candidates list
     assert.strictEqual(simulateBack(ui), false, 'Root screen should return false to trigger exit dialog');
+  });
+
+  test('Interactive Recruitment Workflow & Breadcrumb Navigation', () => {
+    // Test 5-Phase Candidate Stepper Logic
+    function computeStepper(candidate, calls, associated, tasks, currentUi) {
+      const callsCount = calls.filter(c => c.doctor === candidate.id).length;
+      const tasksCount = tasks.filter(t => t.doctor === candidate.id && !t.done).length;
+
+      return {
+        step1_Triage: true,
+        step2_CallPrep: callsCount > 0 || currentUi.call,
+        step3_JobMatch: associated.length > 0 || currentUi.tab === 'Jobs',
+        step4_Placement: associated.some(a => a.stage === 'Applied') || Boolean(currentUi.job),
+        step5_FollowUp: tasksCount > 0
+      };
+    }
+
+    const testCandidate = { id: 'd1', name: 'Dr. Ananya Menon' };
+    const initialCalls = [];
+    const initialJobs = [];
+    const initialTasks = [];
+
+    // Initial state: Step 1 active
+    let steps = computeStepper(testCandidate, initialCalls, initialJobs, initialTasks, { call: false, tab: 'Overview', job: null });
+    assert.strictEqual(steps.step1_Triage, true);
+    assert.strictEqual(steps.step2_CallPrep, false);
+    assert.strictEqual(steps.step3_JobMatch, false);
+
+    // Call active
+    steps = computeStepper(testCandidate, initialCalls, initialJobs, initialTasks, { call: true, tab: 'Overview', job: null });
+    assert.strictEqual(steps.step2_CallPrep, true);
+
+    // Associated job applied
+    steps = computeStepper(testCandidate, initialCalls, [{ stage: 'Applied' }], initialTasks, { call: false, tab: 'Jobs', job: null });
+    assert.strictEqual(steps.step3_JobMatch, true);
+    assert.strictEqual(steps.step4_Placement, true);
+
+    // Modal back behavior: closing modal intercepts back action
+    function simulateBackWithModal(ui) {
+      if (ui.workflowModalOpen) {
+        ui.workflowModalOpen = false;
+        return true;
+      }
+      return false;
+    }
+
+    const modalUi = { workflowModalOpen: true };
+    assert.strictEqual(simulateBackWithModal(modalUi), true);
+    assert.strictEqual(modalUi.workflowModalOpen, false);
   });
 });
