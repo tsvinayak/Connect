@@ -134,7 +134,7 @@ class _CandidatesDashboardHeaderState extends State<CandidatesDashboardHeader> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  'Candidates',
+                  'Doctors',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,

@@ -42,7 +42,7 @@ class _AddCandidateDialogState extends State<AddCandidateDialog> {
           Icon(Icons.person_add_alt_1, color: AppTheme.primary, size: 22),
           SizedBox(width: 8),
           Text(
-            'Add Candidate',
+            'Add Doctor',
             style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -133,7 +133,7 @@ class _AddCandidateDialogState extends State<AddCandidateDialog> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                      'Candidate ${_nameCtrl.text.trim()} added to your roster!'),
+                      'Doctor ${_nameCtrl.text.trim()} added to your roster!'),
                   backgroundColor: AppTheme.primary,
                 ),
               );
@@ -145,7 +145,7 @@ class _AddCandidateDialogState extends State<AddCandidateDialog> {
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
-          child: const Text('Save Candidate'),
+          child: const Text('Save Doctor'),
         ),
       ],
     );

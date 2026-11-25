@@ -45,6 +45,15 @@ class ScriptDetailsScreen extends StatelessWidget {
 
     final docName = doctor?.name.trim();
     if (docName != null && docName.isNotEmpty) {
+      final strippedDocName = docName
+          .replaceFirst(RegExp(r'^dr\.?\s+', caseSensitive: false), '')
+          .trim();
+      if (strippedDocName.length != docName.length) {
+        resolved = resolved.replaceAll(
+          RegExp(r'\bDr\.?\s+\{\{doctorName\}\}', caseSensitive: false),
+          docName,
+        );
+      }
       resolved = resolved.replaceAll('{{doctorName}}', docName);
     }
 

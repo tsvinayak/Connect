@@ -360,7 +360,7 @@ class AppState extends ChangeNotifier {
     required String place,
     required String experience,
     String preference = 'Kochi, Thrissur',
-    bool isCandidate = true,
+    bool isCandidate = false,
     bool plus = false,
   }) {
     final cleanName = name.trim();

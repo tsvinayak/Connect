@@ -33,7 +33,7 @@ class CandidateEmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           const Text(
-            'No matching candidates found',
+            'No matching doctors found',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,

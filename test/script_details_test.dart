@@ -44,7 +44,17 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
-    expect(find.text('5'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text(
+              'Agree on the next step and follow-up with {{associateName}}'),
+          matching: find.byType(Row),
+        ),
+        matching: find.text('5'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('ScriptDetailsScreen resolves placeholders when matching data is provided',

@@ -27,7 +27,7 @@ class OpportunityCard extends StatelessWidget {
 
     // 1. Specialty Match
     if (job.specialty == doctor.specialty) {
-      reasons.add('Matches candidate specialty (${doctor.specialty})');
+      reasons.add('Matches doctor specialty (${doctor.specialty})');
     }
 
     // 2. Preferred Location Match

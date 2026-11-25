@@ -61,7 +61,7 @@ class RecruitmentPipelineWidget extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             const Text(
-              'This candidate has not been associated with any vacancies yet. Match them with open roles.',
+              'This doctor has not been associated with any vacancies yet. Match them with open roles.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
             ),

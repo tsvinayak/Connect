@@ -72,7 +72,10 @@ class _CandidatesScreenState extends State<CandidatesScreen> {
                   child: Row(
                     children: [
                       Text(
-                        'Candidates (${doctors.length})',
+                        (state.filterOwnership == 'All candidates' ||
+                                state.onlyCandidates)
+                            ? 'Candidates (${doctors.length})'
+                            : 'Doctors (${doctors.length})',
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,

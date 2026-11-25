@@ -171,7 +171,7 @@ class PriorityActionsWidget extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                'No urgent follow-ups pending for this candidate.',
+                'No urgent follow-ups pending for this doctor.',
                 style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
               ),
             ),

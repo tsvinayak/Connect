@@ -214,7 +214,7 @@ class AdvancedFilterSheet extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
               child: Text(
-                'Show ${state.filteredDoctors.length} Candidates',
+                'Show ${state.filteredDoctors.length} Doctors',
                 style:
                     const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
               ),

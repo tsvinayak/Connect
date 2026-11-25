@@ -37,7 +37,7 @@ class BreadcrumbsBar extends StatelessWidget {
                   Icon(Icons.arrow_back, size: 14, color: AppTheme.primary),
                   SizedBox(width: 4),
                   Text(
-                    'Candidates',
+                    'Doctors',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppTheme.primary,

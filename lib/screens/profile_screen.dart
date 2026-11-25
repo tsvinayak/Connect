@@ -663,70 +663,73 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildPreferencesSection() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        side: const BorderSide(color: Color(0xFFE2E8F0)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Recruiter App Settings',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF0F172A),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Recruiter App Settings',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0F172A),
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            value: _notificationsEnabled,
-            onChanged: (val) => setState(() => _notificationsEnabled = val),
-            title: const Text(
-              'Doctor Inquiries & Alerts',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
+            const SizedBox(height: 6),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              value: _notificationsEnabled,
+              onChanged: (val) => setState(() => _notificationsEnabled = val),
+              title: const Text(
+                'Doctor Inquiries & Alerts',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
+              ),
+              subtitle: const Text(
+                'Get instant alerts when new doctor leads apply',
+                style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+              ),
+              activeColor: AppTheme.primary,
             ),
-            subtitle: const Text(
-              'Get instant alerts when new doctor leads apply',
-              style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              value: _whatsappQuickEnabled,
+              onChanged: (val) => setState(() => _whatsappQuickEnabled = val),
+              title: const Text(
+                'Pre-fill WhatsApp Intro Template',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
+              ),
+              subtitle: const Text(
+                'Auto-populate introductory text for doctors',
+                style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+              ),
+              activeColor: AppTheme.primary,
             ),
-            activeColor: AppTheme.primary,
-          ),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            value: _whatsappQuickEnabled,
-            onChanged: (val) => setState(() => _whatsappQuickEnabled = val),
-            title: const Text(
-              'Pre-fill WhatsApp Intro Template',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
+            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              value: _autoRefreshRoster,
+              onChanged: (val) => setState(() => _autoRefreshRoster = val),
+              title: const Text(
+                'Auto-sync Candidate Pipeline',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
+              ),
+              subtitle: const Text(
+                'Keep local database synchronized with server',
+                style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+              ),
+              activeColor: AppTheme.primary,
             ),
-            subtitle: const Text(
-              'Auto-populate introductory text for doctors',
-              style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
-            ),
-            activeColor: AppTheme.primary,
-          ),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            value: _autoRefreshRoster,
-            onChanged: (val) => setState(() => _autoRefreshRoster = val),
-            title: const Text(
-              'Auto-sync Candidate Pipeline',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF0F172A)),
-            ),
-            subtitle: const Text(
-              'Keep local database synchronized with server',
-              style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
-            ),
-            activeColor: AppTheme.primary,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -152,7 +152,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Active on shift · ${state.doctors.length} candidates in pool',
+                  'Active on shift · ${state.doctors.length} doctors in pool',
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,

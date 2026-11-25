@@ -256,7 +256,7 @@ class _AssociatedJobWorkspaceScreenState
                       size: 16, color: Color(0xFFDC2626)),
                   SizedBox(width: 6),
                   Text(
-                    'Do Not Call: candidate has opted out of recruitment outreach.',
+                    'Do Not Call: doctor has opted out of recruitment outreach.',
                     style: TextStyle(
                         fontSize: 11,
                         color: Color(0xFFDC2626),
@@ -483,8 +483,11 @@ class _AssociatedJobWorkspaceScreenState
                     isHighlight: true, highlightColor: AppTheme.primary),
                 _buildInfoRow('Specialty Requirement', job.specialty),
                 _buildInfoRow('Hospital HR Lead', job.hr),
-                _buildInfoRow('Desk Collaboration',
-                    'Doctor Desk (Candidate) ⇄ Hospital Desk'),
+                _buildInfoRow(
+                    'Desk Collaboration',
+                    associated != null
+                        ? 'Doctor Desk (Candidate) ⇄ Hospital Desk'
+                        : 'Doctor Desk ⇄ Hospital Desk'),
                 if (associated != null) ...[
                   _buildInfoRow('Associated ID', associated.id.toUpperCase()),
                   _buildInfoRow('Current Stage', associated.stage),
@@ -503,12 +506,12 @@ class _AssociatedJobWorkspaceScreenState
           if (associated == null) ...[
             const SizedBox(height: 16),
             const Text(
-              'Associate Candidate to Vacancy',
+              'Associate Doctor to Vacancy',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             const Text(
-              'Candidate consent is mandatory before submitting or requesting placement details.',
+              'Doctor consent is mandatory before submitting or requesting placement details.',
               style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
             ),
             const SizedBox(height: 8),

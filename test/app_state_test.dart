@@ -113,7 +113,8 @@ void main() {
       expect(newDoc.initials, 'VS');
       expect(newDoc.specialty, 'Cardiology');
       expect(newDoc.owner, 'You');
-      expect(newDoc.candidate, true);
+      expect(newDoc.candidate, false,
+          reason: 'General Doctor creation must default to candidate = false');
     });
 
     test('Kerala District Matching', () {
@@ -404,6 +405,73 @@ void main() {
       state.selectAssociatedJob(meeraAssoc);
       expect(state.selectedDoctor?.id, doc.id);
       expect(state.selectedJob?.id, eliteJob.id);
+    });
+
+    test(
+        'Doctor vs Candidate Rules: Non-job actions preserve candidate=false, job actions set candidate=true',
+        () {
+      // 1. General Doctor creation defaults to candidate = false
+      state.addDoctor(
+        name: 'Dr. Kavya Nair',
+        specialty: 'Cardiology',
+        place: 'Thrissur, Kerala',
+        experience: '5 years',
+      );
+      final newDoc = state.doctors.first;
+      expect(newDoc.candidate, false);
+
+      // Also verify existing non-candidate seed doctor (d4)
+      final arjun = state.doctors.firstWhere((d) => d.id == 'd4');
+      expect(arjun.candidate, false);
+
+      // 2. Searching, filtering, and viewing must not turn Doctor into Candidate
+      state.setSearchQuery('Kavya');
+      state.setSpecialty('Cardiology');
+      state.selectDoctor(newDoc);
+      expect(newDoc.candidate, false);
+      state.clearAllFilters();
+
+      // 3. Logging a call and scheduling a follow-up must not create a Candidate
+      final futureFollowUp = DateTime.now().add(const Duration(days: 1));
+      state.saveCall(
+        newDoc,
+        'Call back later',
+        'Initial intro call; discussed location preferences.',
+        {0, 1},
+        futureFollowUp,
+      );
+      expect(newDoc.candidate, false,
+          reason: 'Calling and scheduling follow-up must not create Candidate');
+      expect(state.associatedFor(newDoc.id).isEmpty, true);
+
+      // 4. Creating a general follow-up task or callback must not create a Candidate
+      state.createTask(newDoc.id, 'Send clinic schedule', futureFollowUp);
+      final targetJob = state.jobs.firstWhere((j) => j.id == 'j3');
+      state.scheduleCallback(
+        doctor: newDoc,
+        job: targetJob,
+        callbackTime: futureFollowUp,
+        desk: 'Doctor Desk',
+      );
+      expect(newDoc.candidate, false,
+          reason: 'Creating follow-up tasks must not create Candidate');
+
+      // 5. Qualifying job actions (Request Details / Apply on Behalf) create Candidate
+      final eliteCardiologyJob =
+          state.jobs.firstWhere((j) => j.id == 'j3'); // elite: true
+      final requested =
+          state.simulateRequestDetails(newDoc, eliteCardiologyJob, true);
+      expect(requested, true);
+      expect(newDoc.candidate, true,
+          reason: 'Requesting details on a specific job creates Candidate');
+      expect(state.associatedFor(newDoc.id).length, 1);
+
+      // 6. Applying on behalf for another non-candidate doctor (d4) sets candidate = true
+      final anyOpenJob = state.jobs.firstWhere((j) => j.id == 'j5');
+      final applied = state.simulateApply(arjun, anyOpenJob, true);
+      expect(applied, true);
+      expect(arjun.candidate, true,
+          reason: 'Applying on behalf creates Candidate relationship');
     });
   });
 }

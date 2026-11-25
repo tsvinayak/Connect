@@ -259,7 +259,7 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                   Icon(Icons.arrow_back, size: 14, color: AppTheme.textMuted),
                   SizedBox(width: 4),
                   Text(
-                    'Candidate workspace · Draft safely retained',
+                    'Doctor workspace · Draft safely retained',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppTheme.textMuted,
@@ -496,7 +496,7 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Text(
-                'No previous conversation notes on file for this candidate.',
+                'No previous conversation notes on file for this doctor.',
                 style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
               ),
             )
@@ -795,7 +795,7 @@ class _CallWorkspaceScreenState extends State<CallWorkspaceScreen> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Warning: Candidate will be flagged DNC. Future outreach actions will be locked.',
+                      'Warning: Doctor will be flagged DNC. Future outreach actions will be locked.',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,

@@ -77,7 +77,7 @@ class StickyFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
                         fontSize: 13, color: AppTheme.textPrimary),
                     decoration: const InputDecoration(
                       hintText:
-                          'Search by candidate name, specialty, location...',
+                          'Search by doctor name, specialty, location...',
                       hintStyle:
                           TextStyle(fontSize: 12, color: AppTheme.textMuted),
                       border: InputBorder.none,

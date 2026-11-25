@@ -93,7 +93,7 @@ class SmartTasksWidget extends StatelessWidget {
               ),
               child: const Center(
                 child: Text(
-                  'All clear! No tasks recorded for this candidate.',
+                  'All clear! No tasks recorded for this doctor.',
                   style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
                 ),
               ),
