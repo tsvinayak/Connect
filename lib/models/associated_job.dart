@@ -3,9 +3,11 @@ class AssociatedJob {
   final String doctorId;
   final String jobId;
   String
-      stage; // 'Interested' | 'Applied' | 'Shortlisted' | 'Interview scheduled' | 'Offer made' | 'Joined' | 'Dropped' | 'Application Withdrawn'
-  String? official; // 'NEW' | 'SHORTLISTED' | null
+      stage; // 'Interested' | 'Applied' | 'Shortlisted' | 'Interview scheduled' | 'Offer made' | 'Joined' | 'Dropped'
+  String? official; // 'NEW' | 'SHORTLISTED' | 'JOINED' | 'DROPPED' | null
   final List<String> comments;
+  final DateTime createdAt;
+  String? dropReason;
 
   AssociatedJob({
     required this.id,
@@ -14,5 +16,8 @@ class AssociatedJob {
     required this.stage,
     this.official,
     List<String>? comments,
-  }) : comments = comments ?? [];
+    DateTime? createdAt,
+    this.dropReason,
+  })  : comments = comments ?? [],
+        createdAt = createdAt ?? DateTime.now();
 }

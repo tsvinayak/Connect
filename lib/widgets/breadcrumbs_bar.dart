@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
 import '../models/doctor.dart';
 import '../models/job.dart';
+import '../theme/app_theme.dart';
 
 class BreadcrumbsBar extends StatelessWidget {
   final Doctor? doctor;
@@ -22,18 +22,29 @@ class BreadcrumbsBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          GestureDetector(
+          // Clear back navigation affordance
+          InkWell(
             onTap: onHome,
-            child: const Text(
-              'Candidates',
-              style: TextStyle(
-                fontSize: 12,
-                color: AppTheme.primary,
-                fontWeight: FontWeight.w600,
-                decoration: TextDecoration.underline,
+            borderRadius: BorderRadius.circular(4),
+            child: const Padding(
+              padding: EdgeInsets.only(right: 4, top: 2, bottom: 2),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.arrow_back, size: 14, color: AppTheme.primary),
+                  SizedBox(width: 4),
+                  Text(
+                    'Candidates',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

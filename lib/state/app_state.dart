@@ -41,6 +41,7 @@ class AppState extends ChangeNotifier {
   String _filterOwnership =
       'All doctors'; // 'All doctors', 'Mine', 'Unclaimed', 'Follow-up due', 'Never called'
   String _selectedSpecialty = 'All specialties';
+  String _selectedLocation = 'All locations';
   String _candidateSearchQuery = '';
   bool _onlyCandidates = false;
 
@@ -49,6 +50,10 @@ class AppState extends ChangeNotifier {
   String _jobSearchQuery = '';
   final Set<String> _selectedDistricts = {};
   bool _districtMenuOpen = false;
+
+  // Permissions & Context
+  bool _canActForDoctors = true;
+  Job? _callingJobContext;
 
   // Drafts per doctor
   final Map<String, CallDraft> _drafts = {};
@@ -81,8 +86,17 @@ class AppState extends ChangeNotifier {
   String get activeWorkspaceTab => _activeWorkspaceTab;
   String get activeCallTab => _activeCallTab;
 
+  bool get canActForDoctors => _canActForDoctors;
+  Job? get callingJobContext => _callingJobContext;
+
+  void setActForDoctorsPermission(bool val) {
+    _canActForDoctors = val;
+    notifyListeners();
+  }
+
   String get filterOwnership => _filterOwnership;
   String get selectedSpecialty => _selectedSpecialty;
+  String get selectedLocation => _selectedLocation;
   String get candidateSearchQuery => _candidateSearchQuery;
   bool get onlyCandidates => _onlyCandidates;
 
@@ -115,12 +129,14 @@ class AppState extends ChangeNotifier {
   int get newCandidatesCount => _doctors
       .where((d) =>
           !d.dnc &&
-          (d.due == 'Never called' || !_calls.any((c) => c.doctorId == d.id)))
+          d.due == 'Never called' &&
+          !_calls.any((c) => c.doctorId == d.id))
       .length;
 
   bool get hasActiveFilters =>
       _filterOwnership != 'All doctors' ||
       _selectedSpecialty != 'All specialties' ||
+      _selectedLocation != 'All locations' ||
       _candidateSearchQuery.trim().isNotEmpty ||
       _onlyCandidates;
 
@@ -150,6 +166,20 @@ class AppState extends ChangeNotifier {
       if (_onlyCandidates && !d.candidate) return false;
       if (_selectedSpecialty != 'All specialties' &&
           d.specialty != _selectedSpecialty) return false;
+      if (_selectedLocation != 'All locations') {
+        final loc = _selectedLocation.toLowerCase();
+        final inPlace = d.place.toLowerCase().contains(loc);
+        final inPref = d.preference.toLowerCase().contains(loc);
+        final isKochiErnakulam = (loc == 'ernakulam' &&
+                (d.place.toLowerCase().contains('kochi') ||
+                    d.preference.toLowerCase().contains('kochi'))) ||
+            (loc == 'kochi' &&
+                (d.place.toLowerCase().contains('ernakulam') ||
+                    d.preference.toLowerCase().contains('ernakulam')));
+        if (!inPlace && !inPref && !isKochiErnakulam) {
+          return false;
+        }
+      }
 
       final query = _candidateSearchQuery.trim().toLowerCase();
       if (query.isNotEmpty) {
@@ -163,18 +193,34 @@ class AppState extends ChangeNotifier {
           return d.owner == 'You';
         case 'Unclaimed':
           return d.owner == 'Unclaimed';
+        case 'Claimed':
+          return d.owner != 'Unclaimed';
+        case 'Not Interested':
+          return d.intent == 'Not looking' || d.dnc;
+        case 'No match found':
+          return topMatchScoreFor(d) == null;
+        case 'All candidates':
+          return d.candidate;
+        case 'Show removed':
+        case 'Do not call':
+          return d.dnc;
+        case 'Alice Vismaya Shaji':
+        case 'Arjun':
+        case 'Royal':
+        case 'Sidharth':
+          return d.owner.toLowerCase() == _filterOwnership.toLowerCase();
         case 'Follow-up due':
           return ['Due today', 'Overdue'].contains(d.due);
         case 'Calls due today':
           return !d.dnc && d.due == 'Due today';
         case 'Never called':
-          return !_calls.any((c) => c.doctorId == d.id);
+          return !d.dnc &&
+              d.due == 'Never called' &&
+              !_calls.any((c) => c.doctorId == d.id);
         case 'Hot leads':
           return !d.dnc && d.intent == 'Actively looking';
         case 'Plus candidates':
           return d.plus;
-        case 'Do not call':
-          return d.dnc;
         case 'Active applications':
           return _associated.any((a) =>
               a.doctorId == d.id &&
@@ -243,8 +289,26 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void startCall() {
+  void selectAssociatedJob(AssociatedJob assoc) {
+    final doc = _doctors.cast<Doctor?>().firstWhere(
+          (d) => d?.id == assoc.doctorId,
+          orElse: () => null,
+        );
+    final job = _jobs.cast<Job?>().firstWhere(
+          (j) => j?.id == assoc.jobId,
+          orElse: () => null,
+        );
+    if (doc != null && job != null) {
+      _selectedDoctor = doc;
+      _selectedJob = job;
+      _isInCall = false;
+      notifyListeners();
+    }
+  }
+
+  void startCall({Job? jobContext}) {
     if (_selectedDoctor != null && !_selectedDoctor!.dnc) {
+      _callingJobContext = jobContext ?? _selectedJob;
       _selectedJob = null;
       _isInCall = true;
       _activeCallTab = 'Call notes';
@@ -254,6 +318,10 @@ class AppState extends ChangeNotifier {
 
   void leaveCall() {
     _isInCall = false;
+    if (_callingJobContext != null) {
+      _selectedJob = _callingJobContext;
+      _callingJobContext = null;
+    }
     notifyListeners();
   }
 
@@ -272,9 +340,15 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setLocation(String loc) {
+    _selectedLocation = loc;
+    notifyListeners();
+  }
+
   void clearAllFilters() {
     _filterOwnership = 'All doctors';
     _selectedSpecialty = 'All specialties';
+    _selectedLocation = 'All locations';
     _candidateSearchQuery = '';
     _onlyCandidates = false;
     notifyListeners();
@@ -355,7 +429,7 @@ class AppState extends ChangeNotifier {
 
   // Workflows: Apply / Request Details
   bool simulateApply(Doctor doc, Job job, bool consent) {
-    if (doc.dnc || !job.open || !consent) return false;
+    if (!_canActForDoctors || doc.dnc || !job.open || !consent) return false;
 
     final existing = _associated.cast<AssociatedJob?>().firstWhere(
           (a) => a?.doctorId == doc.id && a?.jobId == job.id,
@@ -382,7 +456,9 @@ class AppState extends ChangeNotifier {
   }
 
   bool simulateRequestDetails(Doctor doc, Job job, bool consent) {
-    if (doc.dnc || !job.open || !job.elite || !consent) return false;
+    if (!_canActForDoctors || doc.dnc || !job.open || !job.elite || !consent) {
+      return false;
+    }
 
     final existing = _associated.cast<AssociatedJob?>().firstWhere(
           (a) => a?.doctorId == doc.id && a?.jobId == job.id,
@@ -403,9 +479,156 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
-  void updateTrackingStage(AssociatedJob assoc, String newStage) {
-    assoc.stage = newStage;
+  bool canTransitionToJoined(AssociatedJob assoc) {
+    // Prerequisites for Joined: Candidate must have reached Offer made, Interview scheduled, or Shortlisted
+    return ['Offer made', 'Interview scheduled', 'Shortlisted']
+        .contains(assoc.stage);
+  }
+
+  bool updateAssociatedJobStage(
+    AssociatedJob assoc,
+    String newStage, {
+    String? dropReason,
+  }) {
+    final doc = _doctors.cast<Doctor?>().firstWhere(
+          (d) => d?.id == assoc.doctorId,
+          orElse: () => null,
+        );
+    final job = _jobs.cast<Job?>().firstWhere(
+          (j) => j?.id == assoc.jobId,
+          orElse: () => null,
+        );
+
+    // Permission and DNC safeguards
+    if (doc != null && doc.dnc && newStage != 'Dropped') {
+      return false;
+    }
+
+    switch (newStage) {
+      case 'Shortlisted':
+        // Updates actual application status through backend behavior
+        assoc.stage = 'Shortlisted';
+        assoc.official = 'SHORTLISTED';
+        if (doc != null) {
+          doc.next =
+              'Shortlisted by ${job?.hospital ?? "Hospital"} · schedule interview';
+          if (doc.owner == 'Unclaimed') doc.owner = 'You';
+        }
+        break;
+
+      case 'Interview scheduled':
+        // Tracking-only: preserves official status
+        assoc.stage = 'Interview scheduled';
+        if (doc != null) {
+          doc.next = 'Interview scheduled with ${job?.hospital ?? "Hospital"}';
+          if (doc.owner == 'Unclaimed') doc.owner = 'You';
+        }
+        break;
+
+      case 'Offer made':
+        // Tracking-only: preserves official status
+        assoc.stage = 'Offer made';
+        if (doc != null) {
+          doc.next =
+              'Offer extended by ${job?.hospital ?? "Hospital"} · discuss terms';
+          if (doc.owner == 'Unclaimed') doc.owner = 'You';
+        }
+        break;
+
+      case 'Joined':
+        // Prerequisites must be respected
+        if (!canTransitionToJoined(assoc)) {
+          return false;
+        }
+        assoc.stage = 'Joined';
+        assoc.official = 'JOINED';
+        if (doc != null) {
+          doc.next =
+              'Placement completed · Joined ${job?.hospital ?? "Hospital"}';
+          doc.due = 'Placed';
+        }
+        // Mark pending followups as done
+        for (final t
+            in _tasks.where((t) => t.doctorId == assoc.doctorId && !t.done)) {
+          t.done = true;
+        }
+        break;
+
+      case 'Dropped':
+        // Dropped must capture a reason
+        assoc.stage = 'Dropped';
+        assoc.official = 'DROPPED';
+        final reason = (dropReason != null && dropReason.trim().isNotEmpty)
+            ? dropReason.trim()
+            : 'Candidate or hospital dropped application';
+        assoc.dropReason = reason;
+        assoc.comments.add('[Application Dropped] Reason: $reason');
+        if (doc != null) {
+          doc.next = 'Application dropped (${job?.hospital ?? "Hospital"})';
+        }
+        break;
+
+      case 'Applied':
+        assoc.stage = 'Applied';
+        assoc.official ??= 'NEW';
+        if (doc != null && doc.owner == 'Unclaimed') {
+          doc.owner = 'You';
+        }
+        break;
+
+      case 'Interested':
+        assoc.stage = 'Interested';
+        break;
+
+      default:
+        assoc.stage = newStage;
+        break;
+    }
+
     notifyListeners();
+    return true;
+  }
+
+  void updateTrackingStage(AssociatedJob assoc, String newStage,
+      {String? dropReason}) {
+    updateAssociatedJobStage(assoc, newStage, dropReason: dropReason);
+  }
+
+  bool scheduleCallback({
+    required Doctor doctor,
+    required Job job,
+    required DateTime callbackTime,
+    required String desk,
+    String note = '',
+  }) {
+    if (callbackTime.isBefore(DateTime.now())) {
+      return false; // past times rejected
+    }
+
+    final isDoctorDesk = desk == 'Doctor Desk';
+    final targetName = isDoctorDesk ? doctor.name : job.hr;
+    final taskText =
+        '[Callback - $desk] ${note.isNotEmpty ? note : "Follow-up discussion"} (with $targetName)';
+
+    final taskId = 't_${DateTime.now().millisecondsSinceEpoch}';
+    _tasks.add(TaskItem(
+      id: taskId,
+      doctorId: doctor.id,
+      text: taskText,
+      due: '${callbackTime.toLocal()} IST',
+      dueAt: callbackTime,
+      followup: true,
+      assignedTo: isDoctorDesk ? 'You' : job.hr,
+    ));
+
+    doctor.next = 'Callback scheduled with $targetName';
+    doctor.due = 'Upcoming';
+    if (doctor.owner == 'Unclaimed' && isDoctorDesk) {
+      doctor.owner = 'You';
+    }
+
+    notifyListeners();
+    return true;
   }
 
   void addComment(AssociatedJob assoc, String comment) {
@@ -458,40 +681,65 @@ class AppState extends ChangeNotifier {
     }
 
     if (followUp != null) {
-      final taskId = 't_${DateTime.now().millisecondsSinceEpoch}';
-      // Complete old followups for this doctor
-      for (final t in _tasks
-          .where((t) => t.doctorId == doc.id && t.followup && !t.done)) {
-        t.done = true;
+      try {
+        final taskId = 't_${DateTime.now().millisecondsSinceEpoch}';
+        // Complete old followups for this doctor
+        for (final t in _tasks
+            .where((t) => t.doctorId == doc.id && t.followup && !t.done)) {
+          t.done = true;
+        }
+
+        _tasks.add(TaskItem(
+          id: taskId,
+          doctorId: doc.id,
+          text: 'Call follow-up with ${doc.name}',
+          due: '${followUp.toLocal()} IST',
+          dueAt: followUp,
+          followup: true,
+        ));
+
+        doc.next = 'Scheduled call follow-up';
+        doc.due = 'Upcoming';
+      } catch (e) {
+        debugPrint('Warning: Follow-up task creation failed: $e');
       }
-
-      _tasks.add(TaskItem(
-        id: taskId,
-        doctorId: doc.id,
-        text: 'Call follow-up with ${doc.name}',
-        due: '${followUp.toLocal()} IST',
-        dueAt: followUp,
-        followup: true,
-      ));
-
-      doc.next = 'Scheduled call follow-up';
-      doc.due = 'Upcoming';
     }
 
     _drafts.remove(doc.id);
     _isInCall = false;
-    _activeWorkspaceTab = 'History';
+    if (_callingJobContext != null) {
+      _selectedJob = _callingJobContext;
+      _callingJobContext = null;
+    } else {
+      _activeWorkspaceTab = 'Overview';
+    }
     notifyListeners();
     return true;
   }
 
-  void createTask(String doctorId, String title, DateTime dueAt) {
+  void addNote(String doctorId, String text) {
+    if (text.trim().isEmpty) return;
+    _notes.insert(
+      0,
+      NoteRecord(
+        id: 'n_${DateTime.now().millisecondsSinceEpoch}',
+        doctorId: doctorId,
+        text: text.trim(),
+        date: '${DateTime.now().toLocal()} IST',
+      ),
+    );
+    notifyListeners();
+  }
+
+  void createTask(String doctorId, String title, DateTime dueAt,
+      {String assignedTo = 'You'}) {
     _tasks.add(TaskItem(
       id: 't_${DateTime.now().millisecondsSinceEpoch}',
       doctorId: doctorId,
       text: title,
       due: '${dueAt.toLocal()} IST',
       dueAt: dueAt,
+      assignedTo: assignedTo,
     ));
     notifyListeners();
   }

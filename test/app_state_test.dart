@@ -208,5 +208,202 @@ void main() {
       // Back action 5: at root, returns false (triggers exit dialog)
       expect(state.handleHardwareBack(), false);
     });
+
+    test('Associated Job Business Rules: Stages, Permissions & Prerequisites',
+        () {
+      final doc = state.doctors.firstWhere((d) => d.id == 'd1');
+      final job = state.jobs.firstWhere((j) => j.id == 'j2'); // a2 in seed data
+
+      final assoc =
+          state.associatedFor(doc.id).firstWhere((a) => a.jobId == job.id);
+      expect(assoc.stage, 'Applied');
+      expect(assoc.official, 'NEW');
+
+      // 1. Shortlisted updates actual official status to SHORTLISTED
+      state.updateAssociatedJobStage(assoc, 'Shortlisted');
+      expect(assoc.stage, 'Shortlisted');
+      expect(assoc.official, 'SHORTLISTED');
+
+      // 2. Interview scheduled is tracking-only (preserves official SHORTLISTED)
+      state.updateAssociatedJobStage(assoc, 'Interview scheduled');
+      expect(assoc.stage, 'Interview scheduled');
+      expect(assoc.official, 'SHORTLISTED',
+          reason: 'Interview scheduled must remain tracking-only');
+
+      // 3. Offer made is tracking-only (preserves official SHORTLISTED)
+      state.updateAssociatedJobStage(assoc, 'Offer made');
+      expect(assoc.stage, 'Offer made');
+      expect(assoc.official, 'SHORTLISTED',
+          reason: 'Offer made must remain tracking-only');
+
+      // 4. Joined respects prerequisites
+      final d3 = state.doctors.firstWhere((d) => d.id == 'd3');
+      final j4 = state.jobs.firstWhere((j) => j.id == 'j4');
+      final assocInterested =
+          state.associatedFor(d3.id).firstWhere((a) => a.jobId == j4.id);
+      expect(assocInterested.stage, 'Interested');
+      // Joining directly from Interested should fail prerequisite check
+      final joinAttempt =
+          state.updateAssociatedJobStage(assocInterested, 'Joined');
+      expect(joinAttempt, false,
+          reason: 'Cannot transition to Joined from Interested');
+      expect(assocInterested.stage, 'Interested');
+
+      // Joining from Offer made succeeds
+      final validJoin = state.updateAssociatedJobStage(assoc, 'Joined');
+      expect(validJoin, true);
+      expect(assoc.stage, 'Joined');
+      expect(assoc.official, 'JOINED');
+
+      // 5. Dropped captures mandatory reason into internal comments
+      final d2 = state.doctors.firstWhere((d) => d.id == 'd2');
+      final j3 = state.jobs.firstWhere((j) => j.id == 'j3');
+      final assoc2 =
+          state.associatedFor(d2.id).firstWhere((a) => a.jobId == j3.id);
+
+      state.updateAssociatedJobStage(assoc2, 'Dropped',
+          dropReason: 'Candidate accepted another offer');
+      expect(assoc2.stage, 'Dropped');
+      expect(assoc2.official, 'DROPPED');
+      expect(assoc2.dropReason, 'Candidate accepted another offer');
+      expect(
+          assoc2.comments
+              .any((c) => c.contains('Candidate accepted another offer')),
+          true);
+
+      // 6. Never create duplicate Associated Job records
+      final initialAssocCount = state.associatedJobs.length;
+      final duplicateApply = state.simulateApply(doc, job, true);
+      expect(duplicateApply, false,
+          reason:
+              'Cannot create duplicate application for already applied job');
+      expect(state.associatedJobs.length, initialAssocCount);
+
+      // 7. Schedule Callback
+      final callbackTime = DateTime.now().add(const Duration(days: 2));
+      final callbackScheduled = state.scheduleCallback(
+        doctor: doc,
+        job: job,
+        callbackTime: callbackTime,
+        desk: 'Hospital Desk',
+        note: 'Discuss contract finalization',
+      );
+      expect(callbackScheduled, true);
+      final callbackTask = state.tasks
+          .firstWhere((t) => t.text.contains('Discuss contract finalization'));
+      expect(callbackTask.assignedTo, job.hr);
+      expect(callbackTask.followup, true);
+    });
+
+    test(
+        'End-to-End Workflow Integration: Search -> Doctor Workspace -> Review Jobs -> Call -> Save -> Associated Job',
+        () {
+      // 1. Search doctor
+      state.setSearchQuery('Meera');
+      expect(state.filteredDoctors.length, 1);
+      final doc = state.filteredDoctors.first;
+      expect(doc.name, 'Dr. Meera Thomas');
+      state.clearAllFilters();
+
+      // 2. Doctor Workspace
+      state.selectDoctor(doc);
+      expect(state.selectedDoctor, doc);
+      expect(state.isInCall, false);
+
+      // 3. Review jobs
+      state.setWorkspaceTab('Jobs');
+      final recommendedJobs = state.filteredJobsFor(doc);
+      expect(recommendedJobs.isNotEmpty, true);
+      final eliteJob = recommendedJobs.firstWhere((j) => j.elite);
+
+      // 4. Select Job / Associated Job to review
+      state.selectJob(eliteJob);
+      expect(state.selectedJob, eliteJob);
+
+      // 5. Initiate call from context
+      state.startCall();
+      expect(state.isInCall, true);
+
+      // 6. Rule: A normal phone call alone must NOT create a Candidate or Associated Job
+      final initialCandidateFlag = doc.candidate;
+      final initialAssocCount = state.associatedJobs.length;
+      final tomorrow = DateTime.now().add(const Duration(days: 1));
+
+      state.saveCall(
+        doc,
+        'Call back later',
+        'Spoke with Dr. Meera regarding Little Leaf Hospital paediatric role.',
+        {0, 1, 2, 3},
+        tomorrow,
+      );
+
+      expect(state.isInCall, false);
+      expect(doc.candidate, initialCandidateFlag,
+          reason: 'A normal phone call alone must not create a Candidate');
+      expect(state.associatedJobs.length, initialAssocCount,
+          reason:
+              'A normal phone call alone must not create an Associated Job');
+
+      // 7. Verify Follow-up task & Call record integration
+      final followUpTask = state.tasks
+          .firstWhere((t) => t.doctorId == doc.id && t.followup && !t.done);
+      expect(followUpTask.text.contains(doc.name), true);
+      final savedCall = state.calls.firstWhere((c) => c.doctorId == doc.id);
+      expect(savedCall.outcome, 'Call back later');
+      expect(savedCall.checkedPoints, 4);
+
+      // 8. Rule: Request Details only for Elite jobs & requires ActForDoctors permission + consent
+      state.setActForDoctorsPermission(false);
+      final nonPermittedDetails =
+          state.simulateRequestDetails(doc, eliteJob, true);
+      expect(nonPermittedDetails, false,
+          reason: 'Act For Doctors permission required');
+
+      state.setActForDoctorsPermission(true);
+
+      final nonEliteJob = state.jobs.firstWhere((j) => !j.elite);
+      final invalidEliteReq =
+          state.simulateRequestDetails(doc, nonEliteJob, true);
+      expect(invalidEliteReq, false,
+          reason: 'Request more details is only for eligible Elite jobs');
+
+      final noConsentReq = state.simulateRequestDetails(doc, eliteJob, false);
+      expect(noConsentReq, false,
+          reason: 'Doctor agreement required for request details');
+
+      // 9. Rule: Apply on behalf requires permission and doctor agreement
+      state.setActForDoctorsPermission(false);
+      expect(state.simulateApply(doc, eliteJob, true), false,
+          reason: 'Act For Doctors permission required for apply');
+      state.setActForDoctorsPermission(true);
+
+      expect(state.simulateApply(doc, eliteJob, false), false,
+          reason: 'Doctor agreement required for apply');
+
+      // Dr. Meera has j4 associated in seed data (a4: Interested).
+      // Applying officially transitions a4 to Applied with official NEW
+      final applySuccess = state.simulateApply(doc, eliteJob, true);
+      expect(applySuccess, true);
+      final meeraAssoc =
+          state.associatedFor(doc.id).firstWhere((a) => a.jobId == eliteJob.id);
+      expect(meeraAssoc.stage, 'Applied');
+      expect(meeraAssoc.official, 'NEW');
+
+      // 10. Rule: The same Associated Job must open from both doctor and hospital workflows
+      // Doctor workflow:
+      state.selectJob(eliteJob);
+      expect(state.selectedDoctor, doc);
+      expect(state.selectedJob, eliteJob);
+
+      // Hospital workflow:
+      state.selectDoctor(null);
+      state.selectJob(null);
+      expect(state.selectedDoctor, isNull);
+      expect(state.selectedJob, isNull);
+
+      state.selectAssociatedJob(meeraAssoc);
+      expect(state.selectedDoctor?.id, doc.id);
+      expect(state.selectedJob?.id, eliteJob.id);
+    });
   });
 }

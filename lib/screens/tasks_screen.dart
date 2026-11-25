@@ -13,8 +13,9 @@ class TasksScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 70),
+        padding: const EdgeInsets.only(bottom: 1),
         child: FloatingActionButton.extended(
           onPressed: () => _showCreateTaskSheet(context),
           backgroundColor: AppTheme.primary,

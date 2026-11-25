@@ -25,14 +25,14 @@ class EnhancedDoctorCard extends StatelessWidget {
         AppTheme.avatarTextColors[index % AppTheme.avatarTextColors.length];
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.border, width: 1),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x08174D3F),
+            color: Color(0x080F172A),
             blurRadius: 10,
             offset: Offset(0, 2),
           ),
@@ -44,203 +44,372 @@ class EnhancedDoctorCard extends StatelessWidget {
         child: InkWell(
           onTap: () => state.selectDoctor(doctor),
           borderRadius: BorderRadius.circular(16),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 4px Status Strip
-                Container(
-                  width: 4.5,
-                  color: statusConfig.color,
-                ),
-
-                // Card Body
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Header: Avatar + Name + Specialty + Badges
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            CircleAvatar(
-                              radius: 20,
-                              backgroundColor: avatarBg,
-                              child: Text(
-                                doctor.initials,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: avatarColor,
+                // 1. Header Row: Avatar + Name + Specialty + Badges
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundColor: avatarBg,
+                      child: Text(
+                        doctor.initials,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: avatarColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Doctor Name + Tags (PLUS / Candidate)
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  doctor.name,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF0F172A),
+                                    letterSpacing: -0.2,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          doctor.name,
-                                          style: const TextStyle(
-                                            fontSize: 14.5,
-                                            fontWeight: FontWeight.w800,
-                                            color: AppTheme.textPrimary,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      if (doctor.plus) ...[
-                                        const SizedBox(width: 5),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 5, vertical: 1.5),
-                                          decoration: BoxDecoration(
-                                            color: AppTheme.tagGoldBg,
-                                            borderRadius:
-                                                BorderRadius.circular(4),
-                                          ),
-                                          child: const Text(
-                                            '★ PLUS',
-                                            style: TextStyle(
-                                              fontSize: 8.5,
-                                              fontWeight: FontWeight.w800,
-                                              color: AppTheme.tagGoldText,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    doctor.specialty,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppTheme.textMuted,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Row(
-                                    children: [
-                                      const Icon(Icons.location_on_outlined,
-                                          size: 12, color: AppTheme.textMuted),
-                                      const SizedBox(width: 3),
-                                      Text(
-                                        doctor.place.split(',')[0],
-                                        style: const TextStyle(
-                                            fontSize: 11,
-                                            color: AppTheme.textMuted),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-
-                            // Badges Column: One Status Badge + Real AI Match Score (only if available)
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
+                              if (doctor.plus) ...[
+                                const SizedBox(width: 6),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 7, vertical: 2.5),
+                                      horizontal: 5, vertical: 1.5),
                                   decoration: BoxDecoration(
-                                    color: statusConfig.bg,
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                        color: statusConfig.color
-                                            .withValues(alpha: 0.2)),
+                                    color: AppTheme.tagGoldBg,
+                                    borderRadius: BorderRadius.circular(4),
                                   ),
-                                  child: Text(
-                                    statusConfig.label,
+                                  child: const Text(
+                                    '★ PLUS',
                                     style: TextStyle(
-                                      fontSize: 9.5,
+                                      fontSize: 8.5,
                                       fontWeight: FontWeight.w800,
-                                      color: statusConfig.color,
+                                      color: AppTheme.tagGoldText,
                                     ),
                                   ),
                                 ),
-
-                                // Real AI Match Score (only if available and relevant)
-                                if (matchScore != null && matchScore >= 75) ...[
-                                  const SizedBox(height: 4),
-                                  _buildMatchScoreBadge(matchScore),
-                                ],
                               ],
+                              if (doctor.candidate) ...[
+                                const SizedBox(width: 5),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 5, vertical: 1.5),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFE0F2FE),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: const Text(
+                                    'Candidate',
+                                    style: TextStyle(
+                                      fontSize: 8.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF0284C7),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+
+                          // Specialty & Experience
+                          Row(
+                            children: [
+                              Text(
+                                doctor.specialty,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF334155),
+                                ),
+                              ),
+                              if (doctor.experience.isNotEmpty) ...[
+                                Text(
+                                  ' · ${doctor.experience}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Badges Column: Status Badge + Match Score
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 2.5),
+                          decoration: BoxDecoration(
+                            color: statusConfig.bg,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                                color:
+                                    statusConfig.color.withValues(alpha: 0.2)),
+                          ),
+                          child: Text(
+                            statusConfig.label,
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              color: statusConfig.color,
                             ),
-                          ],
+                          ),
                         ),
-
-                        const SizedBox(height: 10),
-                        const Divider(height: 1, color: AppTheme.divider),
-                        const SizedBox(height: 8),
-
-                        // Action Buttons: Call, WhatsApp, Follow-Up
-                        Row(
-                          children: [
-                            // 1. Call Action
-                            Expanded(
-                              child: _buildActionButton(
-                                context: context,
-                                icon: Icons.phone,
-                                label: 'Call',
-                                isDisabled: doctor.dnc,
-                                disabledReason: 'DNC Restricted',
-                                color: AppTheme.primary,
-                                onTap: () {
-                                  state.selectDoctor(doctor);
-                                  state.startCall();
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-
-                            // 2. WhatsApp Action
-                            Expanded(
-                              child: _buildActionButton(
-                                context: context,
-                                icon: Icons.chat_bubble_outline,
-                                label: 'WhatsApp',
-                                isDisabled: doctor.dnc,
-                                disabledReason: 'DNC Restricted',
-                                color: const Color(0xFF25D366),
-                                onTap: () =>
-                                    _openWhatsAppSheet(context, doctor),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-
-                            // 3. Follow-Up Action
-                            Expanded(
-                              child: _buildActionButton(
-                                context: context,
-                                icon: Icons.calendar_today_outlined,
-                                label: 'Follow-Up',
-                                isDisabled: doctor.dnc,
-                                disabledReason: 'DNC Restricted',
-                                color: AppTheme.statusFollowUp,
-                                onTap: () => _openScheduleFollowUpDialog(
-                                    context, doctor),
-                              ),
-                            ),
-                          ],
-                        ),
+                        if (matchScore != null && matchScore >= 75) ...[
+                          const SizedBox(height: 4),
+                          _buildMatchScoreBadge(matchScore),
+                        ],
                       ],
                     ),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
+                // 2. Metadata Row: Preferred Location & Ownership Status
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(8),
                   ),
+                  child: Row(
+                    children: [
+                      // Preferred location
+                      Expanded(
+                        child: Row(
+                          children: [
+                            const Icon(Icons.location_on_outlined,
+                                size: 13, color: Color(0xFF64748B)),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                'Prefers: ${doctor.preference}',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF475569),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+
+                      // Ownership status
+                      _buildOwnershipBadge(doctor.owner),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                // 3. Next Step Callout
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.arrow_forward_rounded,
+                          size: 13, color: Color(0xFF2563EB)),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Next: ${doctor.next}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1E293B),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (doctor.due.isNotEmpty &&
+                          doctor.due != 'Never called') ...[
+                        const SizedBox(width: 6),
+                        _buildDueBadge(doctor.due),
+                      ],
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                const SizedBox(height: 10),
+
+                // 4. Action Buttons: Call, WhatsApp, Follow-Up
+                Row(
+                  children: [
+                    // 1. Call Action
+                    Expanded(
+                      child: _buildActionButton(
+                        context: context,
+                        icon: Icons.phone,
+                        label: 'Call',
+                        isDisabled: doctor.dnc,
+                        disabledReason: 'DNC Restricted',
+                        color: AppTheme.primary,
+                        onTap: () {
+                          state.selectDoctor(doctor);
+                          state.startCall();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+
+                    // 2. WhatsApp Action
+                    Expanded(
+                      child: _buildActionButton(
+                        context: context,
+                        icon: Icons.chat_bubble_outline,
+                        label: 'WhatsApp',
+                        isDisabled: doctor.dnc,
+                        disabledReason: 'DNC Restricted',
+                        color: const Color(0xFF25D366),
+                        onTap: () => _openWhatsAppSheet(context, doctor),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+
+                    // 3. Follow-Up Action
+                    Expanded(
+                      child: _buildActionButton(
+                        context: context,
+                        icon: Icons.calendar_today_outlined,
+                        label: 'Follow-Up',
+                        isDisabled: doctor.dnc,
+                        disabledReason: 'DNC Restricted',
+                        color: AppTheme.statusFollowUp,
+                        onTap: () =>
+                            _openScheduleFollowUpDialog(context, doctor),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOwnershipBadge(String owner) {
+    final isMine = owner.toLowerCase() == 'you';
+    final isUnclaimed = owner.toLowerCase() == 'unclaimed';
+
+    Color bg;
+    Color text;
+    String label;
+    IconData icon;
+
+    if (isMine) {
+      bg = const Color(0xFFDFF5EE);
+      text = const Color(0xFF0F766E);
+      label = 'Assigned to You';
+      icon = Icons.person;
+    } else if (isUnclaimed) {
+      bg = const Color(0xFFF3E8FF);
+      text = const Color(0xFF7E22CE);
+      label = 'Unclaimed Pool';
+      icon = Icons.radio_button_unchecked;
+    } else {
+      bg = const Color(0xFFE2E8F0);
+      text = const Color(0xFF334155);
+      label = owner;
+      icon = Icons.person_outline;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 11, color: text),
+          const SizedBox(width: 3.5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDueBadge(String due) {
+    Color bg;
+    Color text;
+
+    if (due == 'Due today') {
+      bg = const Color(0xFFFEF3C7);
+      text = const Color(0xFFD97706);
+    } else if (due == 'Overdue') {
+      bg = const Color(0xFFFEE2E2);
+      text = const Color(0xFFDC2626);
+    } else if (due == 'Tomorrow') {
+      bg = const Color(0xFFE0F2FE);
+      text = const Color(0xFF0284C7);
+    } else if (due == 'Do not call') {
+      bg = const Color(0xFFF1F5F9);
+      text = const Color(0xFF64748B);
+    } else {
+      bg = const Color(0xFFF1F5F9);
+      text = const Color(0xFF475569);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        due,
+        style: TextStyle(
+          fontSize: 9.5,
+          fontWeight: FontWeight.w700,
+          color: text,
         ),
       ),
     );
@@ -297,7 +466,7 @@ class EnhancedDoctorCard extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: AppTheme.surfaceMuted,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AppTheme.border),
           ),
           child: Row(
@@ -322,13 +491,13 @@ class EnhancedDoctorCard extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(color: color.withValues(alpha: 0.2)),
         ),
         child: Row(

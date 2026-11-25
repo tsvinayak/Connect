@@ -16,8 +16,8 @@ class FloatingBottomNavBar extends StatelessWidget {
     final items = [
       {'icon': Icons.people_outline, 'label': 'Candidates'},
       {'icon': Icons.assignment_outlined, 'label': 'Tasks'},
-      {'icon': Icons.phone_outlined, 'label': 'Calls'},
-      {'icon': Icons.schema_outlined, 'label': 'Workflow'},
+      {'icon': Icons.phone_outlined, 'label': 'Call log'},
+      {'icon': Icons.settings_outlined, 'label': 'Settings'},
     ];
 
     return Container(

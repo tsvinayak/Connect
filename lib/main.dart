@@ -4,11 +4,13 @@ import 'state/app_state.dart';
 import 'widgets/bottom_nav_bar.dart';
 import 'screens/candidates_screen.dart';
 import 'screens/doctor_workspace_screen.dart';
-import 'screens/job_details_screen.dart';
+import 'screens/associated_job_workspace_screen.dart';
 import 'screens/call_workspace_screen.dart';
 import 'screens/tasks_screen.dart';
 import 'screens/calls_queue_screen.dart';
-import 'screens/workflow_guide_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/settings_screen.dart';
+import 'screens/scripts_screen.dart';
 
 void main() {
   runApp(const AnsalCandidateApp());
@@ -93,7 +95,7 @@ class _MainShellState extends State<MainShell> {
 
     if (_state.selectedDoctor != null) {
       if (_state.selectedJob != null) {
-        activeScreen = JobDetailsScreen(
+        activeScreen = AssociatedJobWorkspaceScreen(
           doctor: _state.selectedDoctor!,
           job: _state.selectedJob!,
           state: _state,
@@ -122,12 +124,12 @@ class _MainShellState extends State<MainShell> {
           break;
         case 3:
         default:
-          activeScreen = WorkflowGuideScreen(state: _state);
+          activeScreen = SettingsScreen(state: _state);
           break;
       }
     }
 
-    final titles = ['Candidates', 'Tasks', 'Calls', 'Workflow Guide'];
+    final titles = ['Candidates', 'Tasks', 'Call Log', 'Settings'];
 
     return PopScope(
       canPop: false,
@@ -137,31 +139,12 @@ class _MainShellState extends State<MainShell> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0.5,
-          title: Row(
-            children: [
-              if (_state.activeNavIndex == 0 &&
-                  _state.selectedDoctor == null) ...[
-                RichText(
-                  text: const TextSpan(
-                    style: TextStyle(
-                        fontFamily: 'Roboto', color: AppTheme.textPrimary),
-                    children: [
-                      TextSpan(
-                          text: 'Hello,\n',
-                          style: TextStyle(
-                              fontSize: 11, color: AppTheme.textMuted)),
-                      TextSpan(
-                          text: 'Ansal',
-                          style: TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w800)),
-                    ],
-                  ),
-                ),
-              ] else ...[
-                Text(
+        appBar: _state.activeNavIndex == 0 && _state.selectedDoctor == null
+            ? null
+            : AppBar(
+                backgroundColor: Colors.white,
+                elevation: 0.5,
+                title: Text(
                   _state.selectedDoctor != null
                       ? _state.selectedDoctor!.name
                       : titles[_state.activeNavIndex],
@@ -170,54 +153,109 @@ class _MainShellState extends State<MainShell> {
                       fontWeight: FontWeight.w800,
                       color: AppTheme.textPrimary),
                 ),
-              ],
-            ],
-          ),
-          actions: [
-            // Workflow Guide Action Button
-            TextButton.icon(
-              onPressed: () => _state.setNavIndex(3),
-              icon: const Icon(Icons.schema_outlined,
-                  size: 16, color: AppTheme.primary),
-              label: const Text(
-                'Workflow',
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.primary),
-              ),
-              style: TextButton.styleFrom(
-                backgroundColor: const Color(0xFFEAF4EF),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20)),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              ),
-            ),
-            const SizedBox(width: 8),
+                actions: [
+                  // Scripts Guide Action Button
+                  TextButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Scaffold(
+                            backgroundColor: const Color(0xFFF8FAFC),
+                            appBar: AppBar(
+                              backgroundColor: Colors.white,
+                              elevation: 0.5,
+                              leading: IconButton(
+                                icon: const Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  size: 19,
+                                  color: Color(0xFF0F172A),
+                                ),
+                                onPressed: () => Navigator.pop(context),
+                              ),
+                              title: const Text(
+                                'Recruiter Scripts',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF0F172A),
+                                ),
+                              ),
+                            ),
+                            body: SafeArea(
+                              child: ScriptsScreen(state: _state),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.description_outlined,
+                        size: 16, color: AppTheme.primary),
+                    label: const Text(
+                      'Scripts',
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.primary),
+                    ),
+                    style: TextButton.styleFrom(
+                      backgroundColor: const Color(0xFFEAF4EF),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
 
-            // Demo Account Avatar (AK)
-            GestureDetector(
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content:
-                          Text('Anjali K. · Demo account · Fictional data')),
-                );
-              },
-              child: const CircleAvatar(
-                radius: 17,
-                backgroundColor: Color(0xFFDFEBE5),
-                child: Text('AK',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.primary)),
+                  // Recruiter Profile Button
+                  Tooltip(
+                    message: 'Recruiter Profile',
+                    child: GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ProfileScreen(state: _state),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFFF1F5F9),
+                          border: Border.all(
+                              color: const Color(0xFFCBD5E1), width: 1.2),
+                        ),
+                        child: const Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Icon(
+                              Icons.person_outline_rounded,
+                              size: 20,
+                              color: Color(0xFF1E293B),
+                            ),
+                            Positioned(
+                              bottom: 1,
+                              right: 1,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Color(0xFF10B981),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: SizedBox(width: 8, height: 8),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                ],
               ),
-            ),
-            const SizedBox(width: 14),
-          ],
-        ),
         body: SafeArea(child: activeScreen),
         bottomNavigationBar: _state.selectedDoctor == null
             ? FloatingBottomNavBar(
