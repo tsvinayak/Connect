@@ -17,7 +17,6 @@ class EnhancedDoctorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final matchScore = state.topMatchScoreFor(doctor);
     final statusConfig = _determineStatus(doctor);
     final avatarBg =
         AppTheme.avatarColors[index % AppTheme.avatarColors.length];
@@ -155,34 +154,24 @@ class EnhancedDoctorCard extends StatelessWidget {
                       ),
                     ),
 
-                    // Badges Column: Status Badge + Match Score
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 2.5),
-                          decoration: BoxDecoration(
-                            color: statusConfig.bg,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                                color:
-                                    statusConfig.color.withValues(alpha: 0.2)),
-                          ),
-                          child: Text(
-                            statusConfig.label,
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w800,
-                              color: statusConfig.color,
-                            ),
-                          ),
+                    // Status Badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 2.5),
+                      decoration: BoxDecoration(
+                        color: statusConfig.bg,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                            color: statusConfig.color.withValues(alpha: 0.2)),
+                      ),
+                      child: Text(
+                        statusConfig.label,
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w800,
+                          color: statusConfig.color,
                         ),
-                        if (matchScore != null && matchScore >= 75) ...[
-                          const SizedBox(height: 4),
-                          _buildMatchScoreBadge(matchScore),
-                        ],
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -225,43 +214,6 @@ class EnhancedDoctorCard extends StatelessWidget {
 
                       // Ownership status
                       _buildOwnershipBadge(doctor.owner),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                // 3. Next Step Callout
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.arrow_forward_rounded,
-                          size: 13, color: Color(0xFF2563EB)),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          'Next: ${doctor.next}',
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF1E293B),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (doctor.due.isNotEmpty &&
-                          doctor.due != 'Never called') ...[
-                        const SizedBox(width: 6),
-                        _buildDueBadge(doctor.due),
-                      ],
                     ],
                   ),
                 ),
@@ -371,78 +323,6 @@ class EnhancedDoctorCard extends StatelessWidget {
               fontWeight: FontWeight.w700,
               color: text,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDueBadge(String due) {
-    Color bg;
-    Color text;
-
-    if (due == 'Due today') {
-      bg = const Color(0xFFFEF3C7);
-      text = const Color(0xFFD97706);
-    } else if (due == 'Overdue') {
-      bg = const Color(0xFFFEE2E2);
-      text = const Color(0xFFDC2626);
-    } else if (due == 'Tomorrow') {
-      bg = const Color(0xFFE0F2FE);
-      text = const Color(0xFF0284C7);
-    } else if (due == 'Do not call') {
-      bg = const Color(0xFFF1F5F9);
-      text = const Color(0xFF64748B);
-    } else {
-      bg = const Color(0xFFF1F5F9);
-      text = const Color(0xFF475569);
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        due,
-        style: TextStyle(
-          fontSize: 9.5,
-          fontWeight: FontWeight.w700,
-          color: text,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMatchScoreBadge(int score) {
-    Color textColor;
-    Color bgColor;
-
-    if (score >= 90) {
-      textColor = AppTheme.matchHighText;
-      bgColor = AppTheme.matchHighBg;
-    } else {
-      textColor = AppTheme.matchMedText;
-      bgColor = AppTheme.matchMedBg;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: textColor.withValues(alpha: 0.2)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.auto_awesome, size: 9, color: textColor),
-          const SizedBox(width: 3),
-          Text(
-            '$score% Match',
-            style: TextStyle(
-                fontSize: 9, fontWeight: FontWeight.w800, color: textColor),
           ),
         ],
       ),

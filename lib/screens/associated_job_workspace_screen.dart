@@ -27,6 +27,7 @@ class AssociatedJobWorkspaceScreen extends StatefulWidget {
 class _AssociatedJobWorkspaceScreenState
     extends State<AssociatedJobWorkspaceScreen> {
   bool _consentChecked = false;
+  bool _isStageTransitioning = false;
   final TextEditingController _commentCtrl = TextEditingController();
 
   static const List<String> _stages = [
@@ -596,191 +597,323 @@ class _AssociatedJobWorkspaceScreenState
   // ==========================================
   Widget _buildStageTrackingSection(
       Doctor doctor, Job job, AssociatedJob associated) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return ListenableBuilder(
+      listenable: widget.state,
+      builder: (context, _) {
+        final currentAssociated = _getAssociated() ?? associated;
+        final currentDoctor = widget.state.doctors.cast<Doctor?>().firstWhere(
+                  (d) => d?.id == doctor.id,
+                  orElse: () => doctor,
+                ) ??
+            doctor;
+
+        return Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppTheme.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Stage Tracking & Progression',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: _getStageColor(currentAssociated.stage)
+                          .withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      currentAssociated.stage,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: _getStageColor(currentAssociated.stage),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
               const Text(
-                'Stage Tracking & Progression',
+                'Stage updates sync across Doctor Desk and Hospital Desk. Shortlisted, Joined and Dropped update official application status; Interview and Offer are tracking-only.',
                 style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
+                    fontSize: 12, color: AppTheme.textMuted, height: 1.4),
+              ),
+              const SizedBox(height: 14),
+
+              // Visual 7-Stage Horizontal Pipeline Track
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: _stages.map((stage) {
+                    final isCurrent = currentAssociated.stage == stage;
+                    final isPast = _stages.indexOf(currentAssociated.stage) >
+                            _stages.indexOf(stage) &&
+                        currentAssociated.stage != 'Dropped';
+                    final isDropped = stage == 'Dropped';
+
+                    return Container(
+                      margin: const EdgeInsets.only(right: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: isCurrent
+                            ? _getStageColor(stage)
+                            : isPast
+                                ? const Color(0xFFE8F4F0)
+                                : isDropped
+                                    ? const Color(0xFFFEF2F2)
+                                    : const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: isCurrent
+                              ? _getStageColor(stage)
+                              : isPast
+                                  ? const Color(0xFFB2DCD0)
+                                  : const Color(0xFFE2E8F0),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (isPast)
+                            const Icon(Icons.check,
+                                size: 13, color: AppTheme.primary)
+                          else if (isCurrent)
+                            const Icon(Icons.arrow_right,
+                                size: 15, color: Colors.white)
+                          else if (isDropped)
+                            const Icon(Icons.close,
+                                size: 12, color: Color(0xFFDC2626)),
+                          const SizedBox(width: 4),
+                          Text(
+                            stage,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: isCurrent
+                                  ? FontWeight.w800
+                                  : isPast
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                              color: isCurrent
+                                  ? Colors.white
+                                  : isPast
+                                      ? AppTheme.primary
+                                      : isDropped
+                                          ? const Color(0xFFDC2626)
+                                          : const Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+              const Divider(height: 1, color: AppTheme.border),
+              const SizedBox(height: 14),
+
+              // Stage Action Chips
+              const Text(
+                'Transition Stage (Permitted Actions):',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 10),
+
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _stages.map((stage) {
+                  final isCurrent = currentAssociated.stage == stage;
+                  final stageColor = _getStageColor(stage);
+                  return ActionChip(
+                    avatar: Icon(
+                      _getStageIcon(stage),
+                      size: 15,
+                      color: isCurrent ? Colors.white : stageColor,
+                    ),
+                    label: Text(stage),
+                    labelStyle: TextStyle(
+                      fontSize: 12,
+                      fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w600,
+                      color: isCurrent ? Colors.white : AppTheme.textPrimary,
+                    ),
+                    color: WidgetStatePropertyAll(
+                      isCurrent
+                          ? stageColor
+                          : stageColor.withValues(alpha: 0.08),
+                    ),
+                    side: BorderSide(
+                      color: isCurrent
+                          ? stageColor
+                          : stageColor.withValues(alpha: 0.3),
+                    ),
+                    onPressed: (isCurrent || _isStageTransitioning)
+                        ? null
+                        : () => _confirmStageTransition(
+                              currentDoctor,
+                              job,
+                              currentAssociated,
+                              stage,
+                            ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showStageSnackBar(String message, {bool isError = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: isError ? const Color(0xFFDC2626) : null,
+        ),
+      );
+  }
+
+  Future<void> _confirmStageTransition(Doctor doctor, Job job,
+      AssociatedJob associated, String targetStage) async {
+    if (_isStageTransitioning || associated.stage == targetStage) {
+      return;
+    }
+
+    setState(() => _isStageTransitioning = true);
+    try {
+      final currentStage = associated.stage;
+      bool dialogHandled = false;
+
+      final shouldContinue = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text(
+            'Confirm Stage Transition',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Current stage: $currentStage',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                   color: AppTheme.textPrimary,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color:
-                      _getStageColor(associated.stage).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
+              const SizedBox(height: 6),
+              Text(
+                'Selected stage: $targetStage',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: _getStageColor(targetStage),
                 ),
-                child: Text(
-                  associated.stage,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: _getStageColor(associated.stage),
-                  ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Do you want to continue with this stage transition?',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textMuted,
+                  height: 1.4,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          const Text(
-            'Stage updates sync across Doctor Desk and Hospital Desk. Shortlisted, Joined and Dropped update official application status; Interview and Offer are tracking-only.',
-            style:
-                TextStyle(fontSize: 12, color: AppTheme.textMuted, height: 1.4),
-          ),
-          const SizedBox(height: 14),
-
-          // Visual 7-Stage Horizontal Pipeline Track
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _stages.map((stage) {
-                final isCurrent = associated.stage == stage;
-                final isPast = _stages.indexOf(associated.stage) >
-                        _stages.indexOf(stage) &&
-                    associated.stage != 'Dropped';
-                final isDropped = stage == 'Dropped';
-
-                return Container(
-                  margin: const EdgeInsets.only(right: 6),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: isCurrent
-                        ? _getStageColor(stage)
-                        : isPast
-                            ? const Color(0xFFE8F4F0)
-                            : isDropped
-                                ? const Color(0xFFFEF2F2)
-                                : const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isCurrent
-                          ? _getStageColor(stage)
-                          : isPast
-                              ? const Color(0xFFB2DCD0)
-                              : const Color(0xFFE2E8F0),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (isPast)
-                        const Icon(Icons.check,
-                            size: 13, color: AppTheme.primary)
-                      else if (isCurrent)
-                        const Icon(Icons.arrow_right,
-                            size: 15, color: Colors.white)
-                      else if (isDropped)
-                        const Icon(Icons.close,
-                            size: 12, color: Color(0xFFDC2626)),
-                      const SizedBox(width: 4),
-                      Text(
-                        stage,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: isCurrent
-                              ? FontWeight.w800
-                              : isPast
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                          color: isCurrent
-                              ? Colors.white
-                              : isPast
-                                  ? AppTheme.primary
-                                  : isDropped
-                                      ? const Color(0xFFDC2626)
-                                      : const Color(0xFF64748B),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
+          actions: [
+            TextButton(
+              onPressed: () {
+                if (dialogHandled) return;
+                dialogHandled = true;
+                Navigator.pop(ctx, false);
+              },
+              child: const Text('Cancel'),
             ),
-          ),
+            ElevatedButton(
+              onPressed: () {
+                if (dialogHandled) return;
+                dialogHandled = true;
+                Navigator.pop(ctx, true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primary,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Continue'),
+            ),
+          ],
+        ),
+      );
 
-          const SizedBox(height: 16),
-          const Divider(height: 1, color: AppTheme.border),
-          const SizedBox(height: 14),
-
-          // Stage Action Chips
-          const Text(
-            'Transition Stage (Permitted Actions):',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 10),
-
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _stages.map((stage) {
-              final isCurrent = associated.stage == stage;
-              return ActionChip(
-                avatar: Icon(
-                  _getStageIcon(stage),
-                  size: 15,
-                  color: isCurrent ? Colors.white : _getStageColor(stage),
-                ),
-                label: Text(stage),
-                labelStyle: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w600,
-                  color: isCurrent ? Colors.white : AppTheme.textPrimary,
-                ),
-                backgroundColor: isCurrent
-                    ? _getStageColor(stage)
-                    : _getStageColor(stage).withValues(alpha: 0.08),
-                side: BorderSide(
-                  color: isCurrent
-                      ? _getStageColor(stage)
-                      : _getStageColor(stage).withValues(alpha: 0.3),
-                ),
-                onPressed: isCurrent
-                    ? null
-                    : () =>
-                        _handleStageTransition(doctor, job, associated, stage),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
+      if (shouldContinue == true && mounted) {
+        await _handleStageTransition(doctor, job, associated, targetStage);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isStageTransitioning = false);
+      }
+    }
   }
 
-  void _handleStageTransition(Doctor doctor, Job job, AssociatedJob associated,
-      String targetStage) async {
+  Future<void> _handleStageTransition(Doctor doctor, Job job,
+      AssociatedJob associated, String targetStage) async {
+    if (associated.stage == targetStage) {
+      return;
+    }
+
+    if (doctor.dnc && targetStage != 'Dropped') {
+      _showStageSnackBar(
+        'Stage transition rejected: ${doctor.name} is marked Do Not Contact (DNC). Only Dropped is permitted.',
+        isError: true,
+      );
+      return;
+    }
+
     // 1. Dropped requires mandatory reason
     if (targetStage == 'Dropped') {
-      _showDropReasonDialog(context, doctor, job, associated);
+      await _showDropReasonDialog(context, doctor, job, associated);
       return;
     }
 
     // 2. Joined requires prerequisites check
     if (targetStage == 'Joined') {
       if (!widget.state.canTransitionToJoined(associated)) {
-        _showPrerequisiteWarningDialog(context, associated);
+        await _showPrerequisiteWarningDialog(context, associated);
         return;
       }
-      _showConfirmJoinedDialog(context, doctor, job, associated);
+      await _showConfirmJoinedDialog(context, doctor, job, associated);
       return;
     }
 
     // 3. Shortlisted updates actual application status
     if (targetStage == 'Shortlisted') {
+      bool shortlistHandled = false;
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -789,11 +922,19 @@ class _AssociatedJobWorkspaceScreenState
               'Hospital Desk will shortlist ${doctor.name} for ${job.title}. This updates the official status to SHORTLISTED.'),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
+              onPressed: () {
+                if (shortlistHandled) return;
+                shortlistHandled = true;
+                Navigator.pop(ctx, false);
+              },
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              onPressed: () => Navigator.pop(ctx, true),
+              onPressed: () {
+                if (shortlistHandled) return;
+                shortlistHandled = true;
+                Navigator.pop(ctx, true);
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.primary,
                 foregroundColor: Colors.white,
@@ -805,31 +946,39 @@ class _AssociatedJobWorkspaceScreenState
       );
 
       if (confirmed == true && mounted) {
-        widget.state.updateAssociatedJobStage(associated, 'Shortlisted');
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-                'Candidate shortlisted! Official status updated to SHORTLISTED.'),
-          ),
-        );
+        final updated =
+            widget.state.updateAssociatedJobStage(associated, 'Shortlisted');
+        if (updated) {
+          _showStageSnackBar(
+              'Candidate shortlisted! Official status updated to SHORTLISTED.');
+        } else {
+          _showStageSnackBar(
+            'Stage transition to Shortlisted was rejected.',
+            isError: true,
+          );
+        }
       }
       return;
     }
 
     // 4. Tracking-only stages: Interview scheduled, Offer made, or others
-    widget.state.updateAssociatedJobStage(associated, targetStage);
+    final updated =
+        widget.state.updateAssociatedJobStage(associated, targetStage);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Stage updated to $targetStage (Tracking-only).'),
-        ),
-      );
+      if (updated) {
+        _showStageSnackBar('Stage updated to $targetStage (Tracking-only).');
+      } else {
+        _showStageSnackBar(
+          'Stage transition to $targetStage was rejected.',
+          isError: true,
+        );
+      }
     }
   }
 
-  void _showPrerequisiteWarningDialog(
+  Future<void> _showPrerequisiteWarningDialog(
       BuildContext context, AssociatedJob associated) {
-    showDialog(
+    return showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Row(
@@ -858,8 +1007,9 @@ class _AssociatedJobWorkspaceScreenState
     );
   }
 
-  void _showConfirmJoinedDialog(BuildContext context, Doctor doctor, Job job,
-      AssociatedJob associated) async {
+  Future<void> _showConfirmJoinedDialog(BuildContext context, Doctor doctor,
+      Job job, AssociatedJob associated) async {
+    bool dialogHandled = false;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -877,11 +1027,19 @@ class _AssociatedJobWorkspaceScreenState
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            onPressed: () {
+              if (dialogHandled) return;
+              dialogHandled = true;
+              Navigator.pop(ctx, false);
+            },
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () {
+              if (dialogHandled) return;
+              dialogHandled = true;
+              Navigator.pop(ctx, true);
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF15803D),
               foregroundColor: Colors.white,
@@ -893,22 +1051,27 @@ class _AssociatedJobWorkspaceScreenState
     );
 
     if (confirmed == true && mounted) {
-      widget.state.updateAssociatedJobStage(associated, 'Joined');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-              '🎉 Congratulations! Placement complete. ${doctor.name} joined ${job.hospital}.'),
-        ),
-      );
+      final updated =
+          widget.state.updateAssociatedJobStage(associated, 'Joined');
+      if (updated) {
+        _showStageSnackBar(
+            '🎉 Congratulations! Placement complete. ${doctor.name} joined ${job.hospital}.');
+      } else {
+        _showStageSnackBar(
+          'Transition to Joined was rejected: prerequisites not met or doctor blocked.',
+          isError: true,
+        );
+      }
     }
   }
 
-  void _showDropReasonDialog(
+  Future<void> _showDropReasonDialog(
       BuildContext context, Doctor doctor, Job job, AssociatedJob associated) {
     String selectedReason = _dropReasons.first;
     final customCtrl = TextEditingController();
+    bool dialogHandled = false;
 
-    showDialog(
+    return showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -974,29 +1137,38 @@ class _AssociatedJobWorkspaceScreenState
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(ctx),
+              onPressed: () {
+                if (dialogHandled) return;
+                dialogHandled = true;
+                Navigator.pop(ctx);
+              },
               child: const Text('Cancel'),
             ),
             ElevatedButton(
               onPressed: () {
+                if (dialogHandled) return;
+                dialogHandled = true;
                 final finalReason = selectedReason == 'Other reason'
                     ? (customCtrl.text.trim().isNotEmpty
                         ? customCtrl.text.trim()
                         : 'Custom reason not specified')
                     : selectedReason;
 
-                widget.state.updateAssociatedJobStage(
+                final updated = widget.state.updateAssociatedJobStage(
                   associated,
                   'Dropped',
                   dropReason: finalReason,
                 );
                 Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                        'Application dropped. Reason recorded: $finalReason'),
-                  ),
-                );
+                if (updated) {
+                  _showStageSnackBar(
+                      'Application dropped. Reason recorded: $finalReason');
+                } else {
+                  _showStageSnackBar(
+                    'Stage transition to Dropped was rejected.',
+                    isError: true,
+                  );
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFDC2626),
@@ -1076,7 +1248,6 @@ class _AssociatedJobWorkspaceScreenState
   }
 
   Widget _buildTaskItem(TaskItem task, Job job) {
-    final isHRCall = task.text.toLowerCase().contains('hr');
     final isDoctorCall = task.text.toLowerCase().contains('doctor') ||
         task.text.toLowerCase().contains('call');
 
@@ -1112,32 +1283,24 @@ class _AssociatedJobWorkspaceScreenState
               children: [
                 Row(
                   children: [
-                    // Tag: Doctor call or HR call
+                    // Tag: Doctor call or General task
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: isHRCall
-                            ? const Color(0xFFEDE9FE)
-                            : isDoctorCall
-                                ? const Color(0xFFE0F2FE)
-                                : const Color(0xFFF1F5F9),
+                        color: isDoctorCall
+                            ? const Color(0xFFE0F2FE)
+                            : const Color(0xFFF1F5F9),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        isHRCall
-                            ? 'HR Call'
-                            : isDoctorCall
-                                ? 'Doctor Call'
-                                : 'General Task',
+                        isDoctorCall ? 'Doctor Call' : 'General Task',
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w700,
-                          color: isHRCall
-                              ? const Color(0xFF6D28D9)
-                              : isDoctorCall
-                                  ? const Color(0xFF0369A1)
-                                  : const Color(0xFF475569),
+                          color: isDoctorCall
+                              ? const Color(0xFF0369A1)
+                              : const Color(0xFF475569),
                         ),
                       ),
                     ),
@@ -1241,12 +1404,12 @@ class _AssociatedJobWorkspaceScreenState
               ),
               const SizedBox(height: 12),
 
-              // Task Type: Doctor Call vs HR Call
+              // Task Type: Doctor Call only
               const Text('Task Category:',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
               Row(
-                children: ['Doctor call', 'HR call'].map((type) {
+                children: ['Doctor call'].map((type) {
                   final isSel = taskType == type;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -1279,9 +1442,8 @@ class _AssociatedJobWorkspaceScreenState
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8)),
                 ),
-                items: [
+                items: const [
                   'Doctor Desk (You)',
-                  'Hospital Desk (${job.hr})',
                 ]
                     .map((p) => DropdownMenuItem(
                         value: p,
@@ -1854,7 +2016,7 @@ class _AssociatedJobWorkspaceScreenState
           const SizedBox(height: 8),
           if (pendingCallbacks.isEmpty)
             const Text(
-              'No active callback requests. You can schedule a callback for Doctor Desk or Hospital Desk HR.',
+              'No active callback requests. You can schedule a callback for Doctor Desk.',
               style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
             )
           else
@@ -1942,14 +2104,11 @@ class _AssociatedJobWorkspaceScreenState
                   ),
                   items: [
                     'Doctor Desk',
-                    'Hospital Desk',
                   ]
                       .map((d) => DropdownMenuItem(
                             value: d,
                             child: Text(
-                              d == 'Doctor Desk'
-                                  ? 'Doctor (${doctor.name})'
-                                  : 'Hospital HR (${job.hr})',
+                              'Doctor (${doctor.name})',
                               style: const TextStyle(fontSize: 12),
                             ),
                           ))

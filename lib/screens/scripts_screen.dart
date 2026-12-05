@@ -7,6 +7,40 @@ class ScriptsScreen extends StatelessWidget {
 
   const ScriptsScreen({super.key, required this.state});
 
+  static void open(BuildContext context, AppState state) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          backgroundColor: const Color(0xFFF8FAFC),
+          appBar: AppBar(
+            backgroundColor: Colors.white,
+            elevation: 0.5,
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 19,
+                color: Color(0xFF0F172A),
+              ),
+              onPressed: () => Navigator.pop(context),
+            ),
+            title: const Text(
+              'Recruiter Scripts',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0F172A),
+              ),
+            ),
+          ),
+          body: SafeArea(
+            child: ScriptsScreen(state: state),
+          ),
+        ),
+      ),
+    );
+  }
+
   // Section 1: Default Scripts
   static const ScriptItemModel _doctorCallScript = ScriptItemModel(
     id: 'doc_call_script',

@@ -129,7 +129,7 @@ class _MainShellState extends State<MainShell> {
       }
     }
 
-    final titles = ['Candidates', 'Tasks', 'Call Log', 'Settings'];
+    final titles = ['Doctors', 'Tasks', 'Call Queue', 'Settings'];
 
     return PopScope(
       canPop: false,
@@ -156,39 +156,7 @@ class _MainShellState extends State<MainShell> {
                 actions: [
                   // Scripts Guide Action Button
                   TextButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => Scaffold(
-                            backgroundColor: const Color(0xFFF8FAFC),
-                            appBar: AppBar(
-                              backgroundColor: Colors.white,
-                              elevation: 0.5,
-                              leading: IconButton(
-                                icon: const Icon(
-                                  Icons.arrow_back_ios_new_rounded,
-                                  size: 19,
-                                  color: Color(0xFF0F172A),
-                                ),
-                                onPressed: () => Navigator.pop(context),
-                              ),
-                              title: const Text(
-                                'Recruiter Scripts',
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF0F172A),
-                                ),
-                              ),
-                            ),
-                            body: SafeArea(
-                              child: ScriptsScreen(state: _state),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                    onPressed: () => ScriptsScreen.open(context, _state),
                     icon: const Icon(Icons.description_outlined,
                         size: 16, color: AppTheme.primary),
                     label: const Text(

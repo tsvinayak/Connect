@@ -220,32 +220,6 @@ class DoctorHeroCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                // Direct accessible Call action in Hero
-                ElevatedButton.icon(
-                  onPressed: doctor.dnc ? null : state.startCall,
-                  icon: const Icon(Icons.phone, size: 14),
-                  label: const Text(
-                    'Call',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: const Color(0xFFE2E8F0),
-                    disabledForegroundColor: const Color(0xFF94A3B8),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    minimumSize: const Size(68, 38),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    elevation: 0,
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -264,7 +238,7 @@ class DoctorHeroCard extends StatelessWidget {
                     icon: Icons.assignment_outlined,
                     label: 'Applications',
                     value: '$associatedCount active',
-                    onTap: () => state.setWorkspaceTab('Overview'),
+                    onTap: () => state.setWorkspaceTab('Applications'),
                   ),
                   Container(
                     width: 1,

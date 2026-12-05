@@ -588,8 +588,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const Divider(height: 1, color: Color(0xFFF1F5F9)),
           _buildShortcutTile(
             icon: Icons.phone_outlined,
-            title: 'Call Logs & Queue',
-            subtitle: 'Doctor calls & hospital HR touchpoints',
+            title: 'Doctor Call Queue',
+            subtitle: 'Non-DNC doctors ready for outreach calls',
             onTap: () {
               Navigator.pop(context);
               state.setNavIndex(2);

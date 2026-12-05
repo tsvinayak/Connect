@@ -285,21 +285,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: const Text('4-phase candidate placement architecture and talking points',
                 style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B))),
             trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Color(0xFF94A3B8)),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => Scaffold(
-                    appBar: AppBar(
-                      title: const Text('Doctor Recruitment Scripts'),
-                      elevation: 0.5,
-                      backgroundColor: Colors.white,
-                    ),
-                    body: ScriptsScreen(state: state),
-                  ),
-                ),
-              );
-            },
+            onTap: () => ScriptsScreen.open(context, state),
           ),
         ],
       ),

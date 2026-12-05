@@ -67,46 +67,45 @@ class StickyActionBar extends StatelessWidget {
               children: [
                 // Call Action (Primary) - 48dp minimum target
                 Expanded(
-                  flex: 3,
-                  child: ElevatedButton.icon(
+                  child: ElevatedButton(
                     onPressed: doctor.dnc ? null : state.startCall,
-                    icon: const Icon(Icons.phone, size: 16),
-                    label: const Text(
-                      'Call',
-                      style:
-                          TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primary,
                       foregroundColor: Colors.white,
                       disabledBackgroundColor: const Color(0xFFE2E8F0),
                       disabledForegroundColor: const Color(0xFF94A3B8),
-                      minimumSize: const Size.fromHeight(48),
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 6),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                       elevation: 0,
                     ),
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.phone, size: 16),
+                        SizedBox(height: 2),
+                        Text(
+                          'Call',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 10.5, fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
 
                 // WhatsApp Action - 48dp minimum target
                 Expanded(
-                  flex: 3,
-                  child: OutlinedButton.icon(
+                  child: OutlinedButton(
                     onPressed:
                         doctor.dnc ? null : () => _showWhatsAppDialog(context),
-                    icon: const Icon(Icons.chat_outlined,
-                        size: 16, color: Color(0xFF16A34A)),
-                    label: const Text(
-                      'WhatsApp',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF16A34A),
-                      ),
-                    ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFF16A34A),
                       disabledForegroundColor: const Color(0xFF94A3B8),
@@ -115,43 +114,72 @@ class StickyActionBar extends StatelessWidget {
                             ? const Color(0xFFE2E8F0)
                             : const Color(0xFFBBF7D0),
                       ),
-                      minimumSize: const Size.fromHeight(48),
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 6),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-
-                // Follow-up Schedule - 48x48dp target
-                IconButton(
-                  onPressed: doctor.dnc ? null : onAddTask,
-                  tooltip: 'Schedule follow-up',
-                  icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                  style: IconButton.styleFrom(
-                    foregroundColor: AppTheme.primary,
-                    disabledForegroundColor: const Color(0xFF94A3B8),
-                    backgroundColor: const Color(0xFFF1F5F9),
-                    minimumSize: const Size(48, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.chat_outlined,
+                          size: 16,
+                          color: doctor.dnc
+                              ? const Color(0xFF94A3B8)
+                              : const Color(0xFF16A34A),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'WhatsApp',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: doctor.dnc
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF16A34A),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
 
-                // Match Job Shortcut - 48x48dp target
-                IconButton(
-                  onPressed: () => state.setWorkspaceTab('Jobs'),
-                  tooltip: 'Match with open jobs',
-                  icon: const Icon(Icons.work_outline, size: 18),
-                  style: IconButton.styleFrom(
-                    foregroundColor: AppTheme.primary,
-                    backgroundColor: const Color(0xFFE5F6F2),
-                    minimumSize: const Size(48, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                // Add Task Action - 48dp minimum target
+                Expanded(
+                  child: TextButton(
+                    onPressed: doctor.dnc ? null : onAddTask,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppTheme.primary,
+                      disabledForegroundColor: const Color(0xFF94A3B8),
+                      backgroundColor: const Color(0xFFF1F5F9),
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 6),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.calendar_today_outlined, size: 16),
+                        SizedBox(height: 2),
+                        Text(
+                          'Add Task',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 10.5, fontWeight: FontWeight.w700),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -206,8 +234,13 @@ class _WhatsAppOutreachDialogState extends State<_WhatsAppOutreachDialog> {
         children: [
           Icon(Icons.chat_bubble_outline, color: Color(0xFF16A34A), size: 20),
           SizedBox(width: 8),
-          Text('WhatsApp Outreach',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          Expanded(
+            child: Text(
+              'WhatsApp Outreach',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
       content: Column(

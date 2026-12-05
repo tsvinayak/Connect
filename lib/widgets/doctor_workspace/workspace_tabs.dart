@@ -17,17 +17,22 @@ class WorkspaceTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final matchingJobsCount =
         state.jobs.where((j) => j.specialty == doctor.specialty).length;
+    final applicationsCount = state.associatedFor(doctor.id).length;
     final activityCount =
         state.calls.where((c) => c.doctorId == doctor.id).length +
             state.notes.where((n) => n.doctorId == doctor.id).length;
 
-    // Mobile 3-tab layout: Doctor Overview, Jobs, Activity
+    // Mobile 4-tab layout: Doctor Overview, Jobs, Applications, Activity
     final tabs = [
       _TabDef(label: 'Doctor Overview', stateKey: 'Overview', count: null),
       _TabDef(
           label: 'Jobs',
           stateKey: 'Jobs',
           count: matchingJobsCount > 0 ? matchingJobsCount : null),
+      _TabDef(
+          label: 'Applications',
+          stateKey: 'Applications',
+          count: applicationsCount > 0 ? applicationsCount : null),
       _TabDef(
           label: 'Activity',
           stateKey: 'History',
@@ -46,9 +51,7 @@ class WorkspaceTabs extends StatelessWidget {
         physics: const BouncingScrollPhysics(),
         child: Row(
           children: tabs.map((tab) {
-            final isActive = state.activeWorkspaceTab == tab.stateKey ||
-                (tab.stateKey == 'Overview' &&
-                    state.activeWorkspaceTab == 'Applications');
+            final isActive = state.activeWorkspaceTab == tab.stateKey;
 
             return InkWell(
               onTap: () => state.setWorkspaceTab(tab.stateKey),

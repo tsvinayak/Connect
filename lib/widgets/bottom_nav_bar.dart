@@ -14,9 +14,9 @@ class FloatingBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      {'icon': Icons.people_outline, 'label': 'Candidates'},
+      {'icon': Icons.people_outline, 'label': 'Doctors'},
       {'icon': Icons.assignment_outlined, 'label': 'Tasks'},
-      {'icon': Icons.phone_outlined, 'label': 'Call log'},
+      {'icon': Icons.phone_outlined, 'label': 'Call queue'},
       {'icon': Icons.settings_outlined, 'label': 'Settings'},
     ];
 
